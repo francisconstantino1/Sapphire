@@ -19,9 +19,24 @@ class SettingsController extends Controller
     {
         $user = Auth::user();
         $isSuperAdmin = $user->role === 'Store Room Supervisor';
-        $users = $isSuperAdmin ? User::query()->orderBy('name')->get() : collect();
 
         return view('settings.index', [
+            'isSuperAdmin' => $isSuperAdmin,
+        ]);
+    }
+
+    public function usersIndex(): View
+    {
+        $user = Auth::user();
+        $isSuperAdmin = $user->role === 'Store Room Supervisor';
+
+        if (! $isSuperAdmin) {
+            abort(403);
+        }
+
+        $users = User::query()->orderBy('name')->get();
+
+        return view('settings.users', [
             'users' => $users,
             'isSuperAdmin' => $isSuperAdmin,
         ]);
@@ -43,10 +58,9 @@ class SettingsController extends Controller
             'created_by' => $creatorName,
         ]);
 
-        return redirect()->route('settings.index')
+        return redirect()->route('settings.users.index')
             ->with('message', 'User added successfully!')
-            ->with('messageType', 'success')
-            ->withFragment('user-management');
+            ->with('messageType', 'success');
     }
 
     public function updateUser(UpdateUserRequest $request): RedirectResponse
@@ -62,10 +76,9 @@ class SettingsController extends Controller
         $user->role = $data['role'];
         $user->save();
 
-        return redirect()->route('settings.index')
+        return redirect()->route('settings.users.index')
             ->with('message', 'User updated successfully!')
-            ->with('messageType', 'success')
-            ->withFragment('user-management');
+            ->with('messageType', 'success');
     }
 
     public function destroyUser(Request $request): RedirectResponse
@@ -78,18 +91,16 @@ class SettingsController extends Controller
         $userId = $request->input('user_id');
 
         if ((int) $userId === Auth::id()) {
-            return redirect()->route('settings.index')
+            return redirect()->route('settings.users.index')
                 ->with('message', 'You cannot delete your own account.')
-                ->with('messageType', 'danger')
-                ->withFragment('user-management');
+                ->with('messageType', 'danger');
         }
 
         User::query()->where('id', $userId)->delete();
 
-        return redirect()->route('settings.index')
+        return redirect()->route('settings.users.index')
             ->with('message', 'User deleted successfully!')
-            ->with('messageType', 'success')
-            ->withFragment('user-management');
+            ->with('messageType', 'success');
     }
 
     public function updateProfile(UpdateProfileRequest $request): RedirectResponse
@@ -122,7 +133,6 @@ class SettingsController extends Controller
 
         return redirect()->route('settings.index')
             ->with('message', 'Profile updated successfully!')
-            ->with('messageType', 'success')
-            ->withFragment('profile-settings');
+            ->with('messageType', 'success');
     }
 }

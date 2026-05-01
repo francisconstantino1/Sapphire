@@ -29,6 +29,7 @@ class MechanicalInventory extends Model
         'category',
         'location',
         'status',
+        'is_active',
     ];
 
     /**
@@ -42,6 +43,7 @@ class MechanicalInventory extends Model
             'max_stock' => 'integer',
             'date_arrived' => 'date',
             'expiration_date' => 'date',
+            'is_active' => 'boolean',
         ];
     }
 }

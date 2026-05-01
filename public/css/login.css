@@ -303,7 +303,7 @@
 .login-error {
     display: flex;
     gap: 0.75rem;
-    align-items: flex-start;
+    align-items: center;
     color: var(--login-error-text);
     background-color: var(--login-error-bg);
     padding: 10px 15px;
@@ -319,12 +319,33 @@
 }
 
 .login-error-icon svg {
+    display: block;
     width: 1.25rem;
     height: 1.25rem;
 }
 
 .login-error div {
     flex: 1;
+}
+
+.login-error p {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.login-error p + p {
+    margin-top: 4px;
+}
+
+.login-error--autohide {
+    transition: opacity 200ms ease, transform 200ms ease;
+    will-change: opacity, transform;
+}
+
+.login-error--autohide.is-hidden {
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
 }
 
 /* ---------------------------------------------------------------------------

@@ -30,6 +30,7 @@ class OfficeSuppliesInventory extends Model
         'category',
         'unit',
         'status',
+        'is_active',
     ];
 
     /**
@@ -43,6 +44,7 @@ class OfficeSuppliesInventory extends Model
             'max_stock' => 'integer',
             'date_arrived' => 'date',
             'expiration_date' => 'date',
+            'is_active' => 'boolean',
         ];
     }
 }

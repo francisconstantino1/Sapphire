@@ -1,10 +1,11 @@
 /* App — shared layer: variables, base, components */
-@import url('variables.css');
-@import url('base.css');
-@import url('components/dropdown.css');
-@import url('components/tables.css');
-@import url('components/modals.css');
-@import url('components/buttons.css');
-@import url('components/alerts.css');
-@import url('components/tabs.css');
-@import url('components/filters.css');
+@import 'variables.css';
+@import 'base.css';
+@import 'components/dropdown.css';
+@import 'components/tables.css';
+@import 'components/modals.css';
+@import 'components/buttons.css';
+@import 'components/alerts.css';
+@import 'components/tabs.css';
+@import 'components/filters.css';
+@import 'components/sidebar.css';

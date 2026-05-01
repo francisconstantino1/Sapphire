@@ -143,6 +143,27 @@ a.inv-action-btn {
     background: #fca5a5;
     color: #7f1d1d;
 }
+.inv-status-badge.inv-status-active {
+    background: var(--inv-success);
+    color: #fff;
+}
+.inv-status-badge.inv-status-inactive {
+    background: var(--inv-danger, #b91c1b);
+    color: #fff;
+}
+
+.inv-status-cell {
+    text-align: center;
+    vertical-align: middle;
+}
+.inv-action-btn.toggle-status {
+    background: #6b7280;
+    color: #fff;
+}
+.inv-action-btn.toggle-status:hover {
+    color: #fff;
+    opacity: 0.9;
+}
 
 .inv-view-field {
     padding: 10px 14px;

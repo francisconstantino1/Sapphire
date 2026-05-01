@@ -2,32 +2,31 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\MechanicalInventory;
-use App\Models\InventoryAdjustment;
-use App\Models\OfficeSuppliesInventory;
-use App\Models\ElectricalInventory;
+use App\Http\Requests\StoreEquipmentByCategoryRequest;
+use App\Http\Requests\StoreMechanicalRequest;
+use App\Http\Requests\StoreOfficeSupplyRequest;
+use App\Http\Requests\UpdateMechanicalRequest;
+use App\Http\Requests\UpdateOfficeSupplyRequest;
+use App\Http\Requests\UpdateTechnicalEquipmentRequest;
 use App\Models\ChemicalInventory;
-use App\Models\SafetyInventory;
 use App\Models\CleaningInventory;
-use App\Models\PowerPlantInventory;
+use App\Models\ElectricalInventory;
 use App\Models\IndustrialSuppliesInventory;
+use App\Models\InventoryAdjustment;
+use App\Models\MechanicalInventory;
+use App\Models\OfficeSuppliesInventory;
+use App\Models\PowerPlantInventory;
 use App\Models\ProductionSuppliesInventory;
+use App\Models\SafetyInventory;
 use App\Models\SanitationInventory;
 use App\Models\ToolsInventory;
-use App\Http\Requests\StoreMechanicalRequest;
-use App\Http\Requests\UpdateMechanicalRequest;
-use App\Http\Requests\StoreOfficeSupplyRequest;
-use App\Http\Requests\UpdateOfficeSupplyRequest;
-use App\Http\Requests\StoreEquipmentByCategoryRequest;
-use App\Http\Requests\UpdateTechnicalEquipmentRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use Picqer\Barcode\BarcodeGeneratorPNG;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class InventoryController extends Controller
 {
@@ -91,6 +90,7 @@ class InventoryController extends Controller
             'image_path' => $imageUrl,
             'updated_at' => $updatedAt,
             'status' => $item->status ?? null,
+            'is_active' => (bool) ($item->is_active ?? true),
             'stock_status' => $qty <= 0 ? 'OUT OF STOCK' : 'In Stock',
             'badge_class' => $qty <= 0 ? 'out' : 'in-stock',
             'is_low_stock' => $isLowStock,
@@ -99,10 +99,12 @@ class InventoryController extends Controller
     }
 
     /**
-     * Generate a Code 128 barcode image using item code and item description.
+     * Generate a QR code image using item code and item description.
      */
     public function barcode(Request $request): Response
     {
+        $this->assertStoreRoomRole();
+
         $validated = $request->validate([
             'item_code' => ['required', 'string', 'max:100'],
             'item_description' => ['nullable', 'string', 'max:200'],
@@ -110,33 +112,81 @@ class InventoryController extends Controller
         $itemCode = $validated['item_code'];
         $itemDescription = $validated['item_description'] ?? '';
         $barcodeData = $itemDescription !== ''
-            ? $itemCode.'|'.$itemDescription
+            ? $itemCode.' | '.$itemDescription
             : $itemCode;
         $barcodeData = mb_substr($barcodeData, 0, 80);
 
-        $generator = new BarcodeGeneratorPNG;
-        $png = $generator->getBarcode($barcodeData, $generator::TYPE_CODE_128, 2, 60);
+        $svg = QrCode::format('svg')
+            ->size(300)
+            ->margin(1)
+            ->generate($barcodeData);
 
-        return response($png, 200, [
-            'Content-Type' => 'image/png',
-            'Content-Disposition' => 'inline; filename="barcode-'.str_replace([' ', '/', '\\'], '-', $itemCode).'.png"',
+        return response($svg, 200, [
+            'Content-Type' => 'image/svg+xml',
+            'Content-Disposition' => 'inline; filename="qrcode-'.str_replace([' ', '/', '\\'], '-', $itemCode).'.svg"',
         ]);
     }
 
     public function index(): View
     {
-        $mechanicalRecords = MechanicalInventory::query()->orderBy('id')->get();
-        $officeSuppliesRecords = OfficeSuppliesInventory::query()->orderBy('id')->get();
+        $today = now()->startOfDay();
+
+        $mechanicalRecords = MechanicalInventory::query()
+            ->whereNull('expiration_date')
+            ->orWhereDate('expiration_date', '>=', $today)
+            ->orderBy('id')
+            ->get();
+        $officeSuppliesRecords = OfficeSuppliesInventory::query()
+            ->whereNull('expiration_date')
+            ->orWhereDate('expiration_date', '>=', $today)
+            ->orderBy('id')
+            ->get();
         $adjustmentRecords = InventoryAdjustment::query()->orderByDesc('adjusted_at')->limit(200)->get();
-        $electricalRecords = ElectricalInventory::query()->orderBy('id')->get();
-        $chemicalRecords = ChemicalInventory::query()->orderBy('id')->get();
-        $safetyRecords = SafetyInventory::query()->orderBy('id')->get();
-        $cleaningRecords = CleaningInventory::query()->orderBy('id')->get();
-        $powerPlantRecords = PowerPlantInventory::query()->orderBy('id')->get();
-        $industrialSuppliesRecords = IndustrialSuppliesInventory::query()->orderBy('id')->get();
-        $productionSuppliesRecords = ProductionSuppliesInventory::query()->orderBy('id')->get();
-        $sanitationRecords = SanitationInventory::query()->orderBy('id')->get();
-        $toolsRecords = ToolsInventory::query()->orderBy('id')->get();
+        $electricalRecords = ElectricalInventory::query()
+            ->whereNull('expiration_date')
+            ->orWhereDate('expiration_date', '>=', $today)
+            ->orderBy('id')
+            ->get();
+        $chemicalRecords = ChemicalInventory::query()
+            ->whereNull('expiration_date')
+            ->orWhereDate('expiration_date', '>=', $today)
+            ->orderBy('id')
+            ->get();
+        $safetyRecords = SafetyInventory::query()
+            ->whereNull('expiration_date')
+            ->orWhereDate('expiration_date', '>=', $today)
+            ->orderBy('id')
+            ->get();
+        $cleaningRecords = CleaningInventory::query()
+            ->whereNull('expiration_date')
+            ->orWhereDate('expiration_date', '>=', $today)
+            ->orderBy('id')
+            ->get();
+        $powerPlantRecords = PowerPlantInventory::query()
+            ->whereNull('expiration_date')
+            ->orWhereDate('expiration_date', '>=', $today)
+            ->orderBy('id')
+            ->get();
+        $industrialSuppliesRecords = IndustrialSuppliesInventory::query()
+            ->whereNull('expiration_date')
+            ->orWhereDate('expiration_date', '>=', $today)
+            ->orderBy('id')
+            ->get();
+        $productionSuppliesRecords = ProductionSuppliesInventory::query()
+            ->whereNull('expiration_date')
+            ->orWhereDate('expiration_date', '>=', $today)
+            ->orderBy('id')
+            ->get();
+        $sanitationRecords = SanitationInventory::query()
+            ->whereNull('expiration_date')
+            ->orWhereDate('expiration_date', '>=', $today)
+            ->orderBy('id')
+            ->get();
+        $toolsRecords = ToolsInventory::query()
+            ->whereNull('expiration_date')
+            ->orWhereDate('expiration_date', '>=', $today)
+            ->orderBy('id')
+            ->get();
 
         $allEquipment = $electricalRecords->concat($chemicalRecords)->concat($safetyRecords)->concat($cleaningRecords)
             ->concat($powerPlantRecords)->concat($industrialSuppliesRecords)->concat($productionSuppliesRecords)
@@ -164,6 +214,7 @@ class InventoryController extends Controller
                     'updated_at' => $record->updated_at ?? null,
                     'category_type' => $type,
                     'category_label' => $label,
+                    'is_active' => (bool) ($record->is_active ?? true),
                 ]);
             }
         };
@@ -221,11 +272,19 @@ class InventoryController extends Controller
         ]);
     }
 
-    public function adjustmentHistory(Request $request)
+    public function adjustmentHistory(Request $request): View|JsonResponse|\Illuminate\Http\RedirectResponse
     {
+        $this->assertStoreRoomRole();
+
         $records = InventoryAdjustment::query()->orderByDesc('adjusted_at')->limit(200)->get();
 
-        return response()->json($records);
+        if ($request->wantsJson()) {
+            return response()->json($records);
+        }
+
+        return view('inventory.adjustment-history', [
+            'adjustmentRecords' => $records,
+        ]);
     }
 
     public function storeMechanical(StoreMechanicalRequest $request): RedirectResponse
@@ -274,6 +333,7 @@ class InventoryController extends Controller
         if ($min !== null && $qty > 0 && $qty <= $min) {
             $redirect->with('lowStockItem', ['name' => $data['item_name'], 'category' => 'Mechanical']);
         }
+
         return $redirect;
     }
 
@@ -382,6 +442,7 @@ class InventoryController extends Controller
         } else {
             $params['tab'] = 'inventory';
         }
+
         return redirect()->route('inventory.index', $params)
             ->with('message', 'Mechanical item deleted successfully!')
             ->with('messageType', 'success');
@@ -431,6 +492,7 @@ class InventoryController extends Controller
         if ($min !== null && $qty > 0 && $qty <= $min) {
             $redirect->with('lowStockItem', ['name' => $data['item_name'], 'category' => 'Office Supplies']);
         }
+
         return $redirect;
     }
 
@@ -537,10 +599,30 @@ class InventoryController extends Controller
         } else {
             $params['tab'] = 'inventory';
         }
+
         return redirect()->route('inventory.index', $params)
             ->with('message', 'Office supply deleted successfully!')
             ->with('messageType', 'success');
     }
+
+    /**
+     * Category type (route slug) to model class for status toggle.
+     *
+     * @var array<string, class-string<\Illuminate\Database\Eloquent\Model>>
+     */
+    private const CATEGORY_MODEL_MAP = [
+        'mechanical' => MechanicalInventory::class,
+        'office-supplies' => OfficeSuppliesInventory::class,
+        'electrical' => ElectricalInventory::class,
+        'chemical' => ChemicalInventory::class,
+        'safety' => SafetyInventory::class,
+        'cleaning' => CleaningInventory::class,
+        'power-plant' => PowerPlantInventory::class,
+        'industrial-supplies' => IndustrialSuppliesInventory::class,
+        'production-supplies' => ProductionSuppliesInventory::class,
+        'sanitation' => SanitationInventory::class,
+        'tools' => ToolsInventory::class,
+    ];
 
     private const EQUIPMENT_CATEGORIES = [
         'electrical' => [ElectricalInventory::class, 'Electrical', 'electrical'],
@@ -607,6 +689,7 @@ class InventoryController extends Controller
         if ($min !== null && $qty > 0 && $qty <= $min) {
             $redirect->with('lowStockItem', ['name' => $data['item_name'], 'category' => $label]);
         }
+
         return $redirect;
     }
 
@@ -724,9 +807,31 @@ class InventoryController extends Controller
         } else {
             $params['tab'] = 'inventory';
         }
+
         return redirect()->route('inventory.index', $params)
             ->with('message', "{$label} item deleted successfully!")
             ->with('messageType', 'success');
+    }
+
+    public function toggleStatus(Request $request): JsonResponse
+    {
+        $this->assertStoreRoomRole();
+        $validated = $request->validate([
+            'id' => ['required', 'string', 'max:50'],
+            'category_type' => ['required', 'string', 'in:mechanical,office-supplies,electrical,chemical,safety,cleaning,power-plant,industrial-supplies,production-supplies,sanitation,tools'],
+        ]);
+        $modelClass = self::CATEGORY_MODEL_MAP[$validated['category_type']];
+        $item = $modelClass::query()->find($validated['id']);
+        if (! $item) {
+            return response()->json(['success' => false, 'message' => 'Item not found.'], 404);
+        }
+        $item->is_active = ! $item->is_active;
+        $item->save();
+
+        return response()->json([
+            'success' => true,
+            'is_active' => $item->is_active,
+        ]);
     }
 
     private function logAdjustment(string $inventoryType, string $itemId, ?string $itemName, int $changeAmount, int $quantityBefore, int $quantityAfter, ?string $typeLabel = null, ?string $departmentRequested = null): void

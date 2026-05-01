@@ -89,6 +89,43 @@
     background: #4b5563 !important;
 }
 
+/* Ctrl+P while QR modal is open: print only this dialog */
+@media print {
+    body.inv-qr-print-ready .inv-page-wrap {
+        display: none !important;
+    }
+    body.inv-qr-print-ready .inv-modal:not(#qr-code-modal) {
+        display: none !important;
+    }
+    body.inv-qr-print-ready #qr-code-modal {
+        display: flex !important;
+        position: static !important;
+        inset: auto !important;
+        background: #fff !important;
+        padding: 12px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    body.inv-qr-print-ready #qr-code-modal .inv-modal-content {
+        box-shadow: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        max-width: 100% !important;
+    }
+    body.inv-qr-print-ready #qr-code-modal .inv-modal-buttons {
+        display: none !important;
+    }
+    body.inv-qr-print-ready #qr-modal-svg-wrap svg {
+        max-width: 280px !important;
+        height: auto !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    @page {
+        margin: 12mm;
+    }
+}
+
 /* Notification modal (e.g. out-of-stock) — centered message + OK only */
 .inv-modal-notification-content {
     position: relative;

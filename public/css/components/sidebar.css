@@ -1,0 +1,430 @@
+/* Sidebar shell layout (left sidebar + main content) */
+.inv-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.inv-shell-main {
+    flex: 1;
+    min-width: 0;
+}
+
+@media (max-width: 1024px) {
+    .inv-shell {
+        flex-direction: column;
+    }
+
+    .inv-sidebar-toggle {
+        display: inline-flex;
+    }
+}
+
+/* Drawer toggle button (mobile/tablet) */
+.inv-sidebar-toggle {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1002;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--inv-primary);
+    color: #fff;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+    overflow: visible;
+}
+
+.inv-sidebar-toggle i {
+    font-size: 16px;
+}
+
+.inv-menu-toggle-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9999px;
+    background: var(--inv-danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+}
+
+body.inv-sidebar-open .inv-sidebar-toggle {
+    display: none;
+}
+
+.inv-sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms ease, visibility 200ms ease;
+}
+
+body.inv-sidebar-open .inv-sidebar-overlay {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Sidebar */
+.inv-sidebar {
+    width: 260px;
+    height: 100vh;
+    background: var(--inv-white);
+    border-right: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 0 0;
+    position: fixed;
+    top: 0;
+    left: -280px;
+    z-index: 1001;
+    transition: left 220ms ease;
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.12);
+}
+
+body.inv-sidebar-open .inv-sidebar {
+    left: 0;
+}
+
+/* Give content room under the toggle button */
+.inv-shell-main {
+    padding-top: 72px;
+}
+
+/* Logo / Header */
+.inv-sidebar-header {
+    padding: 0 20px 20px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--inv-primary);
+}
+
+.inv-sidebar-logo {
+    display: block;
+    width: 100%;
+    max-width: 190px;
+    height: 80px;
+    margin: 0 auto 12px;
+    object-fit: contain;
+}
+
+.inv-sidebar-header-title {
+    text-align: left;
+}
+
+/* Menu */
+.inv-sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.inv-sidebar-menu li {
+    width: 100%;
+}
+
+/* Links */
+.inv-sidebar-link,
+.inv-dropdown-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    min-height: 44px;
+    font-size: 17px;
+    line-height: 1.2;
+    color: #374151;
+    background: transparent;
+    border: none;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.inv-sidebar-link span,
+.inv-dropdown-btn span {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.inv-sidebar-link i,
+.inv-dropdown-btn i {
+    font-size: 20px; /* match navbar dropdown icon box (20x20) */
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Hover (same as top nav) */
+.inv-sidebar-link:hover,
+.inv-dropdown-btn:hover {
+    background: #f3f4f6;
+    color: var(--inv-primary);
+}
+
+/* Active */
+.inv-sidebar-link.active,
+.inv-dropdown-btn.active {
+    background: #ecfdf5;
+    color: var(--inv-primary);
+    border-left: 4px solid var(--inv-primary);
+    font-weight: 600;
+}
+
+/* Dropdown */
+.inv-dropdown-menu {
+    background: #fafafa;
+    display: none;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.inv-dropdown-menu.hidden {
+    display: none;
+}
+
+.inv-dropdown-menu.show {
+    display: block;
+}
+
+/* Sub items */
+.inv-dropdown-menu a {
+    display: block;
+    padding: 9px 20px 9px 50px;
+    font-size: 15px;
+    line-height: 1.2;
+    color: #6b7280;
+    text-decoration: none;
+}
+
+.inv-dropdown-menu a:hover {
+    background: #f3f4f6;
+    color: var(--inv-primary);
+}
+
+.inv-dropdown-menu a.active {
+    color: var(--inv-primary);
+    font-weight: 600;
+}
+
+/* Arrow */
+.inv-arrow {
+    transition: transform 0.3s ease;
+}
+
+.inv-dropdown-btn.open .inv-arrow {
+    transform: rotate(180deg);
+}
+
+/* Slightly tighter submenu look like the sample */
+.inv-dropdown-menu a {
+    border-radius: 8px;
+    margin: 2px 12px 2px 12px;
+    padding-left: 38px;
+}
+
+.inv-dropdown-menu a:first-child {
+    margin-top: 6px;
+}
+
+.inv-dropdown-menu a:hover {
+    background: rgba(13, 71, 161, 0.08);
+}
+
+.inv-dropdown-menu a.active {
+    background: rgba(13, 71, 161, 0.12);
+}
+
+/* Sidebar pending count badge */
+.inv-sidebar-count-badge {
+    margin-left: 10px;
+    min-width: 22px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    background: var(--inv-danger);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.inv-sidebar-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.inv-sidebar-count-badge--tight {
+    margin-left: 0;
+}
+
+.inv-sidebar-count-badge--submenu {
+    margin-left: auto;
+}
+
+/* Bottom profile */
+.inv-sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: auto;
+}
+
+.inv-sidebar-profile {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 5px 7px;
+    border-radius: 9999px;
+    background: var(--inv-primary);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    margin-bottom: 4px;
+}
+
+.inv-sidebar-profile-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 11px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.inv-sidebar-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.inv-sidebar-profile-name {
+    font-weight: 700;
+    color: #ffffff;
+    font-size: 12px;
+    line-height: 1.1;
+}
+
+.inv-sidebar-profile-role {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.1;
+    margin-top: 3px;
+}
+
+.inv-sidebar-logout-btn {
+    width: 100%;
+    margin-top: 4px;
+    padding: 10px 14px;
+    border-radius: 9999px;
+    border: none;
+    background: #fee2e2;
+    color: #840000;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease;
+}
+
+.inv-sidebar-logout-btn i {
+    font-size: 16px;
+}
+
+.inv-sidebar-logout-btn:hover {
+    background: #fecaca;
+    color: #7f1d1d;
+    transform: translateY(-1px);
+}
+
+/* Top bar user profile (replaces dropdown) */
+.inv-topbar-profile {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    border-radius: 9999px;
+    background: var(--inv-primary);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+}
+
+.inv-topbar-profile-avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.inv-topbar-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.inv-topbar-profile-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.inv-topbar-profile-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: #ffffff;
+}
+
+.inv-topbar-profile-role {
+    font-size: 13px;
+    margin-top: 4px;
+    opacity: 0.85;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Keep it a pill on both top bars */
+.dash-top-bar .inv-topbar-profile,
+.inv-top-bar .inv-topbar-profile {
+    background: var(--inv-primary);
+}
+

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class UpdateProfileRequest extends FormRequest
 {
@@ -25,7 +26,7 @@ class UpdateProfileRequest extends FormRequest
             'profile_picture' => ['nullable', 'image', 'max:2048'],
             'reset_profile_picture' => ['nullable', 'boolean'],
             'current_password' => ['nullable', 'required_with:new_password', 'current_password'],
-            'new_password' => ['nullable', 'string', 'min:6', 'confirmed'],
+            'new_password' => ['nullable', 'string', 'confirmed', Password::min(6)->mixedCase()->numbers()->symbols()],
         ];
 
         return $rules;

@@ -12,8 +12,8 @@ use App\Models\MechanicalInventory;
 use App\Models\OfficeSuppliesInventory;
 use App\Models\PowerPlantInventory;
 use App\Models\ProductionSuppliesInventory;
-use App\Models\SanitationInventory;
 use App\Models\SafetyInventory;
+use App\Models\SanitationInventory;
 use App\Models\ToolsInventory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -71,6 +71,26 @@ class ItemRequestController extends Controller
         ]);
     }
 
+    public function recent(): View
+    {
+        $user = Auth::user();
+        $role = $user->role ?? '';
+
+        if (! in_array($role, ['Store Room Supervisor', 'Store Room Assistant'], true)) {
+            abort(403);
+        }
+
+        $recentRequests = ItemRequest::query()
+            ->with(['requestedBy', 'approvedBy'])
+            ->orderByDesc('created_at')
+            ->limit(200)
+            ->get();
+
+        return view('requests.recent', [
+            'recentRequests' => $recentRequests,
+        ]);
+    }
+
     /**
      * JSON endpoint for Store Room: current pending requests (for real-time polling).
      */
@@ -100,6 +120,35 @@ class ItemRequestController extends Controller
                 'requested_quantity' => $req->requested_quantity,
             ])->values()->all(),
         ]);
+    }
+
+    /**
+     * JSON endpoint for requesters: count of approved/rejected requests not yet seen.
+     */
+    public function decisionData(Request $request): JsonResponse
+    {
+        $user = Auth::user();
+
+        $count = ItemRequest::query()
+            ->where('requested_by_user_id', $user->id)
+            ->whereIn('status', ['Approved', 'Rejected'])
+            ->whereNull('decision_seen_at')
+            ->count();
+
+        return response()->json(['count' => $count]);
+    }
+
+    public function markDecisionSeen(Request $request): JsonResponse
+    {
+        $user = Auth::user();
+
+        ItemRequest::query()
+            ->where('requested_by_user_id', $user->id)
+            ->whereIn('status', ['Approved', 'Rejected'])
+            ->whereNull('decision_seen_at')
+            ->update(['decision_seen_at' => now()]);
+
+        return response()->json(['ok' => true]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -185,9 +234,10 @@ class ItemRequestController extends Controller
 
         if ($amount > $currentQty) {
             $itemRequest->status = 'Rejected';
-            $itemRequest->decision_notes = trim(($itemRequest->decision_notes ?? '') . "\n" . 'Rejected: insufficient stock.');
+            $itemRequest->decision_notes = trim(($itemRequest->decision_notes ?? '')."\n".'Rejected: insufficient stock.');
             $itemRequest->approved_by_user_id = Auth::id();
             $itemRequest->decision_at = now();
+            $itemRequest->decision_seen_at = null;
             $itemRequest->save();
 
             return redirect()->route('requests.index')->with('message', 'Request rejected due to insufficient stock.')->with('messageType', 'danger');
@@ -212,9 +262,10 @@ class ItemRequestController extends Controller
         $note = $request->input('decision_notes') ?? 'Approved';
 
         $itemRequest->status = 'Approved';
-        $itemRequest->decision_notes = trim(($itemRequest->decision_notes ?? '') . "\n" . $note);
+        $itemRequest->decision_notes = trim(($itemRequest->decision_notes ?? '')."\n".$note);
         $itemRequest->approved_by_user_id = Auth::id();
         $itemRequest->decision_at = now();
+        $itemRequest->decision_seen_at = null;
         $itemRequest->save();
 
         if ($newQty === 0) {
@@ -259,9 +310,10 @@ class ItemRequestController extends Controller
         $note = $request->input('decision_notes') ?: 'Rejected';
 
         $itemRequest->status = 'Rejected';
-        $itemRequest->decision_notes = trim(($itemRequest->decision_notes ?? '') . "\n" . $note);
+        $itemRequest->decision_notes = trim(($itemRequest->decision_notes ?? '')."\n".$note);
         $itemRequest->approved_by_user_id = Auth::id();
         $itemRequest->decision_at = now();
+        $itemRequest->decision_seen_at = null;
         $itemRequest->save();
 
         return redirect()->route('requests.index')->with('message', 'Request rejected.')->with('messageType', 'success');
@@ -296,7 +348,7 @@ class ItemRequestController extends Controller
         ];
 
         if (! isset($map[$inventoryType])) {
-            abort(400, 'Unknown inventory type: ' . $inventoryType);
+            abort(400, 'Unknown inventory type: '.$inventoryType);
         }
 
         return $map[$inventoryType];

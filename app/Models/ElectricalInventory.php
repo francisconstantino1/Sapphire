@@ -15,7 +15,7 @@ class ElectricalInventory extends Model
     /** @var list<string> */
     protected $fillable = [
         'id', 'item_name', 'image_path', 'quantity', 'min_stock', 'max_stock', 'status', 'notes',
-        'brand', 'date_arrived', 'expiration_date', 'location',
+        'brand', 'date_arrived', 'expiration_date', 'location', 'is_active',
     ];
 
     /** @return array<string, string> */
@@ -27,6 +27,7 @@ class ElectricalInventory extends Model
             'max_stock' => 'integer',
             'date_arrived' => 'date',
             'expiration_date' => 'date',
+            'is_active' => 'boolean',
         ];
     }
 }

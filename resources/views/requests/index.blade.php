@@ -12,110 +12,18 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/2.3.7/css/dataTables.dataTables.min.css">
 </head>
 <body>
-    <div class="dash-container">
-        <main class="dash-content-area">
+    <div class="inv-shell">
+        @include('partials.sidebar')
+        <div class="inv-shell-main">
+            <div class="dash-container">
+                <main class="dash-content-area">
             <header class="dash-top-bar">
                 <img src="{{ asset('images/franklin-baker-logo.png') }}" alt="Franklin Baker" class="dash-top-bar-logo">
                 <div class="dash-top-bar-title">
                     <h1 class="dash-top-bar-heading">{{ $isStoreRoom ? 'Item Requests' : 'Pending Items' }}</h1>
                     <p class="dash-top-bar-welcome">Welcome, {{ auth()->user()->name }}</p>
                 </div>
-                    <div class="inv-user-dropdown-wrap">
-                    <button type="button" id="inv-user-dropdown-trigger" class="inv-user-dropdown-trigger" aria-expanded="false" aria-haspopup="true">
-                        <span class="inv-user-avatar">
-                            @if(auth()->user()->profile_picture)
-                                <img src="{{ asset('storage/' . auth()->user()->profile_picture) }}" alt="">
-                            @else
-                                {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
-                            @endif
-                        </span>
-                        <span>{{ auth()->user()->name }}</span>
-                        <svg class="inv-user-chevron" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7"/></svg>
-                    </button>
-                    @if($isStoreRoom && (($pendingItemRequestsCount ?? 0) > 0 || ($expiredInventoryItemsCount ?? 0) > 0))
-                        <span class="inv-trigger-badges">
-                            @if(($pendingItemRequestsCount ?? 0) > 0)
-                                <span class="inv-trigger-notification-badge" aria-label="{{ $pendingItemRequestsCount }} pending item request(s)">{{ $pendingItemRequestsCount > 99 ? '99+' : $pendingItemRequestsCount }}</span>
-                            @endif
-                            @if(($expiredInventoryItemsCount ?? 0) > 0)
-                                <span class="inv-trigger-notification-badge inv-trigger-badge-expired" aria-label="{{ $expiredInventoryItemsCount }} expired item(s)">{{ $expiredInventoryItemsCount > 99 ? '99+' : $expiredInventoryItemsCount }}</span>
-                            @endif
-                        </span>
-                    @elseif(!$isStoreRoom && ($myPendingItemRequestsCount ?? 0) > 0)
-                        <span class="inv-trigger-badges">
-                            <span class="inv-trigger-notification-badge" aria-label="{{ $myPendingItemRequestsCount }} of your request(s) pending">{{ $myPendingItemRequestsCount > 99 ? '99+' : $myPendingItemRequestsCount }}</span>
-                        </span>
-                    @endif
-                    <div id="inv-user-dropdown" class="inv-user-dropdown" role="menu">
-                        <div class="inv-user-dropdown-header">
-                            <span class="inv-user-avatar">
-                                @if(auth()->user()->profile_picture)
-                                    <img src="{{ asset('storage/' . auth()->user()->profile_picture) }}" alt="">
-                                @else
-                                    {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
-                                @endif
-                            </span>
-                            <div class="inv-user-info">
-                                <div class="inv-user-name">{{ auth()->user()->name }}</div>
-                                <div class="inv-user-email">{{ auth()->user()->email }}</div>
-                            </div>
-                            <span class="inv-user-dropdown-badge">{{ auth()->user()->role ?? 'User' }}</span>
-                        </div>
-                        <ul class="inv-user-dropdown-menu">
-                            <li><a href="{{ route('dashboard') }}" role="menuitem">
-                                <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M4 12h16M4 8h16M4 16h8"/></svg>
-                                Dashboard
-                            </a></li>
-                            @php
-                                $role = auth()->user()->role ?? '';
-                                $isStoreRoom = in_array($role, ['Store Room Supervisor', 'Store Room Assistant'], true);
-                            @endphp
-                            <li><a href="{{ route('inventory.index') }}" {{ $isStoreRoom && ($expiredInventoryItemsCount ?? 0) > 0 ? 'class="inv-dropdown-item-with-badge"' : '' }} role="menuitem">
-                                <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1Zm0 0V9a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v10M5 8V5"/></svg>
-                                {{ $isStoreRoom ? 'Inventory' : 'Request Item' }}
-                                @if($isStoreRoom && ($expiredInventoryItemsCount ?? 0) > 0)
-                                    <span class="inv-dropdown-notification-badge inv-dropdown-notification-badge-expired" aria-label="{{ $expiredInventoryItemsCount }} expired item(s)">{{ $expiredInventoryItemsCount > 99 ? '99+' : $expiredInventoryItemsCount }}</span>
-                                @endif
-                            </a></li>
-                            @if($isStoreRoom)
-                                <li><a href="{{ route('requests.index') }}" {{ ($pendingItemRequestsCount ?? 0) > 0 ? 'class="inv-dropdown-item-with-badge"' : '' }} role="menuitem">
-                                    <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h10M4 17h7"/></svg>
-                                    Item Requests
-                                    @if(($pendingItemRequestsCount ?? 0) > 0)
-                                        <span class="inv-dropdown-notification-badge" aria-label="{{ $pendingItemRequestsCount }} pending item request(s)">{{ $pendingItemRequestsCount > 99 ? '99+' : $pendingItemRequestsCount }}</span>
-                                    @endif
-                                </a></li>
-                            @else
-                                <li><a href="{{ route('requests.index') }}" {{ ($myPendingItemRequestsCount ?? 0) > 0 ? 'class="inv-dropdown-item-with-badge"' : '' }} role="menuitem">
-                                    <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h10M4 17h7"/></svg>
-                                    Pending Items
-                                    @if(($myPendingItemRequestsCount ?? 0) > 0)
-                                        <span class="inv-dropdown-notification-badge" aria-label="{{ $myPendingItemRequestsCount }} request(s) pending approval">{{ $myPendingItemRequestsCount > 99 ? '99+' : $myPendingItemRequestsCount }}</span>
-                                    @endif
-                                </a></li>
-                            @endif
-                            <li><a href="{{ route('settings.index') }}" role="menuitem">
-                                <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M20 6H10m0 0a2 2 0 1 0-4 0m4 0a2 2 0 1 1-4 0m0 0H4m16 6h-2m0 0a2 2 0 1 0-4 0m4 0a2 2 0 1 1-4 0m0 0H4m16 6H10m0 0a2 2 0 1 0-4 0m4 0a2 2 0 1 1-4 0m0 0H4"/></svg>
-                                Settings
-                            </a></li>
-                            @if(auth()->user()->role === 'Store Room Supervisor')
-                            <li><a href="{{ route('login-logs.index') }}" role="menuitem">
-                                <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14v3m-3-6V7a3 3 0 1 1 6 0v4m-8 0h10a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z"/></svg>
-                                Login Logs
-                            </a></li>
-                            @endif
-                            <li class="inv-user-dropdown-border">
-                                <form action="{{ route('logout') }}" method="post" style="margin:0;">
-                                    @csrf
-                                    <button type="submit" class="inv-user-dropdown-signout" role="menuitem">
-                                        <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H8m12 0-4 4m4-4-4-4M9 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h2"/></svg>
-                                        Sign out
-                                    </button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+                @include('partials.topbar-profile')
             </header>
 
             <div class="inv-content">
@@ -127,11 +35,6 @@
                 @endif
 
                 @if($isStoreRoom)
-                    <div class="inv-tabs req-tabs" role="tablist" style="margin-bottom:16px;">
-                        <a href="#pending-requests-pane" class="active" data-tab="pending">Pending Requests</a>
-                        <a href="#recent-requests-pane" data-tab="recent">Recent Requests</a>
-                    </div>
-
                     <div class="inv-tab-pane req-tab-pane active" id="pending-requests-pane">
                         <div class="logs-table-wrap" style="margin-bottom: 24px;">
                             <h2 class="dash-top-bar-heading" style="margin-bottom: 8px;">Pending requests</h2>
@@ -176,51 +79,6 @@
                                         </tr>
                                     @empty
                                         <tr><td colspan="9" style="text-align:center;padding:16px;">No pending requests.</td></tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="inv-tab-pane req-tab-pane" id="recent-requests-pane">
-                        <div class="logs-table-wrap">
-                            <h2 class="dash-top-bar-heading" style="margin-bottom: 8px;">Recent requests</h2>
-                            <table class="inv-table" id="recent-requests-table">
-                                <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Date</th>
-                                        <th>Department</th>
-                                        <th>Requested By</th>
-                                        <th>Type</th>
-                                        <th>Item Code</th>
-                                        <th>Item Name</th>
-                                        <th>Qty</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse($recentRequests as $req)
-                                        @php
-                                            $recentStatus = $req->status ?? 'Pending';
-                                            $recentStatusLower = strtolower($recentStatus);
-                                            $recentStatusClass = $recentStatusLower === 'approved'
-                                                ? 'approved'
-                                                : ($recentStatusLower === 'rejected' ? 'rejected' : 'pending');
-                                        @endphp
-                                        <tr>
-                                            <td>{{ $req->id }}</td>
-                                            <td>{{ $req->created_at?->format('M j, Y H:i') ?? '' }}</td>
-                                            <td>{{ $req->requested_department ?? '—' }}</td>
-                                            <td>{{ $req->requestedBy->name ?? '—' }}</td>
-                                            <td>{{ $req->inventory_type }}</td>
-                                            <td>{{ $req->item_id }}</td>
-                                            <td>{{ $req->item_name }}</td>
-                                            <td>{{ $req->requested_quantity }}</td>
-                                            <td><span class="inv-status-badge {{ $recentStatusClass }}">{{ $recentStatus }}</span></td>
-                                        </tr>
-                                    @empty
-                                        <tr><td colspan="9" style="text-align:center;padding:16px;">No requests yet.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -293,7 +151,9 @@
                     </div>
                 @endif
             </div>
-        </main>
+                </main>
+            </div>
+        </div>
     </div>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -312,32 +172,6 @@
                 }, 5000);
             }
 
-            var invUserTrigger = document.getElementById('inv-user-dropdown-trigger');
-            var invUserDropdown = document.getElementById('inv-user-dropdown');
-
-            function closeInvUserDropdown() {
-                if (invUserDropdown) invUserDropdown.classList.remove('open');
-                if (invUserTrigger) invUserTrigger.setAttribute('aria-expanded', 'false');
-            }
-
-            function toggleInvUserDropdown() {
-                if (!invUserDropdown) return;
-                var isOpen = invUserDropdown.classList.toggle('open');
-                if (invUserTrigger) invUserTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-            }
-
-            if (invUserTrigger && invUserDropdown) {
-                invUserTrigger.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    toggleInvUserDropdown();
-                });
-                document.addEventListener('click', function() {
-                    closeInvUserDropdown();
-                });
-                invUserDropdown.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                });
-            }
 
             document.addEventListener('keydown', function(e) {
                 if (e.key === 'Escape') closeInvUserDropdown();
@@ -365,7 +199,7 @@
                     paginate: { first: 'First', last: 'Last', next: 'Next', previous: 'Previous' }
                 }
             };
-            ['pending-requests-table', 'recent-requests-table', 'my-requests-table'].forEach(function(id) {
+            ['pending-requests-table', 'my-requests-table'].forEach(function(id) {
                 var table = document.getElementById(id);
                 if (!table || typeof $ === 'undefined' || !$.fn.DataTable) return;
                 var $t = $('#' + id);
@@ -376,34 +210,6 @@
                 }
                 $t.DataTable(reqDtOptions);
             });
-
-            // Simple tab handling for Store Room request lists
-            var reqTabLinks = document.querySelectorAll('.req-tabs a');
-            var reqTabPanes = document.querySelectorAll('.req-tab-pane');
-
-            if (reqTabLinks.length > 0 && reqTabPanes.length > 0) {
-                reqTabLinks.forEach(function(link) {
-                    link.addEventListener('click', function(e) {
-                        e.preventDefault();
-
-                        var targetId = this.getAttribute('href').replace('#', '');
-
-                        reqTabLinks.forEach(function(l) {
-                            l.classList.remove('active');
-                        });
-
-                        reqTabPanes.forEach(function(pane) {
-                            pane.classList.remove('active');
-                        });
-
-                        this.classList.add('active');
-                        var targetPane = document.getElementById(targetId);
-                        if (targetPane) {
-                            targetPane.classList.add('active');
-                        }
-                    });
-                });
-            }
 
             // View request button: open modal and fill from row (pending requests table)
             var viewRequestModal = document.getElementById('view-request-modal');
@@ -443,6 +249,10 @@
             // Real-time polling for new pending requests (Store Room only)
             var pendingTableBody = document.getElementById('pending-requests-table') && document.querySelector('#pending-requests-table tbody');
             if (pendingTableBody) {
+                if (window.__invPendingRequestNotifierInstalled) {
+                    return;
+                }
+
                 var pendingPollUrl = '{{ route("requests.pending-data") }}';
                 var csrfToken = '{{ csrf_token() }}';
                 var requestsBaseUrl = '{{ url("requests") }}';
@@ -541,6 +351,20 @@
 
                 refreshPendingTable();
                 setInterval(refreshPendingTable, 8000);
+            }
+
+            // Non-Store Room: mark decision updates as seen when opening "My requests"
+            if (!@json($isStoreRoom)) {
+                fetch('{{ route('requests.decision-seen') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({})
+                }).catch(function () {});
             }
         });
     </script>

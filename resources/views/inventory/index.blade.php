@@ -11,111 +11,21 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
-    <div class="inv-page-wrap">
-        <header class="inv-top-bar">
+    <div class="inv-shell">
+        @include('partials.sidebar')
+        <div class="inv-shell-main">
+            <div class="inv-page-wrap">
+                <header class="inv-top-bar">
             <img src="{{ asset('images/franklin-baker-logo.png') }}" alt="Franklin Baker" class="inv-logo">
             <div class="inv-top-bar-title">
                 <h1 class="inv-top-bar-heading">Store Room Department</h1>
                 <p class="inv-top-bar-welcome">Welcome, {{ auth()->user()->name }}</p>
             </div>
-            <div class="inv-user-dropdown-wrap">
-                <button type="button" id="inv-user-dropdown-trigger" class="inv-user-dropdown-trigger" aria-expanded="false" aria-haspopup="true">
-                    <span class="inv-user-avatar">
-                        @if(auth()->user()->profile_picture)
-                            <img src="{{ asset('storage/' . auth()->user()->profile_picture) }}" alt="">
-                        @else
-                            {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
-                        @endif
-                    </span>
-                    <span>{{ auth()->user()->name }}</span>
-                    <svg class="inv-user-chevron" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7"/></svg>
-                </button>
-                @if($isStoreRoom && (($pendingItemRequestsCount ?? 0) > 0 || ($expiredInventoryItemsCount ?? 0) > 0))
-                    <span class="inv-trigger-badges">
-                        @if(($pendingItemRequestsCount ?? 0) > 0)
-                            <span class="inv-trigger-notification-badge" aria-label="{{ $pendingItemRequestsCount }} pending item request(s)">{{ $pendingItemRequestsCount > 99 ? '99+' : $pendingItemRequestsCount }}</span>
-                        @endif
-                        @if(($expiredInventoryItemsCount ?? 0) > 0)
-                            <span class="inv-trigger-notification-badge inv-trigger-badge-expired" aria-label="{{ $expiredInventoryItemsCount }} expired item(s)">{{ $expiredInventoryItemsCount > 99 ? '99+' : $expiredInventoryItemsCount }}</span>
-                        @endif
-                    </span>
-                @elseif(!$isStoreRoom && ($myPendingItemRequestsCount ?? 0) > 0)
-                    <span class="inv-trigger-badges">
-                        <span class="inv-trigger-notification-badge" aria-label="{{ $myPendingItemRequestsCount }} of your request(s) pending">{{ $myPendingItemRequestsCount > 99 ? '99+' : $myPendingItemRequestsCount }}</span>
-                    </span>
-                @endif
-                <div id="inv-user-dropdown" class="inv-user-dropdown" role="menu">
-                    <div class="inv-user-dropdown-header">
-                        <span class="inv-user-avatar">
-                            @if(auth()->user()->profile_picture)
-                                <img src="{{ asset('storage/' . auth()->user()->profile_picture) }}" alt="">
-                            @else
-                                {{ strtoupper(substr(auth()->user()->name ?? 'U', 0, 1)) }}
-                            @endif
-                        </span>
-                        <div class="inv-user-info">
-                            <div class="inv-user-name">{{ auth()->user()->name }}</div>
-                            <div class="inv-user-email">{{ auth()->user()->email }}</div>
-                        </div>
-                        <span class="inv-user-dropdown-badge">{{ auth()->user()->role ?? 'User' }}</span>
-                    </div>
-                    <ul class="inv-user-dropdown-menu">
-                        <li><a href="{{ route('dashboard') }}" role="menuitem">
-                            <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M4 12h16M4 8h16M4 16h8"/></svg>
-                            Dashboard
-                        </a></li>
-                        @php
-                            $role = auth()->user()->role ?? '';
-                            $isStoreRoom = in_array($role, ['Store Room Supervisor', 'Store Room Assistant'], true);
-                            $isDepartmentSupervisor = in_array($role, ['Engineering Supervisor', 'Production Supervisor', 'HR Supervisor', 'Finance Supervisor', 'Taxation Supervisor'], true);
-                        @endphp
-                        <li><a href="{{ route('inventory.index') }}" {{ $isStoreRoom && ($expiredInventoryItemsCount ?? 0) > 0 ? 'class="inv-dropdown-item-with-badge"' : '' }} role="menuitem">
-                            <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1Zm0 0V9a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v10M5 8V5"/></svg>
-                            {{ $isStoreRoom ? 'Inventory' : 'Request Item' }}
-                            @if($isStoreRoom && ($expiredInventoryItemsCount ?? 0) > 0)
-                                <span class="inv-dropdown-notification-badge inv-dropdown-notification-badge-expired" aria-label="{{ $expiredInventoryItemsCount }} expired item(s)">{{ $expiredInventoryItemsCount > 99 ? '99+' : $expiredInventoryItemsCount }}</span>
-                            @endif
-                        </a></li>
-                        @if($isStoreRoom)
-                            <li><a href="{{ route('requests.index') }}" {{ ($pendingItemRequestsCount ?? 0) > 0 ? 'class="inv-dropdown-item-with-badge"' : '' }} role="menuitem">
-                                <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h10M4 17h7"/></svg>
-                                Item Requests
-                                @if(($pendingItemRequestsCount ?? 0) > 0)
-                                    <span class="inv-dropdown-notification-badge" aria-label="{{ $pendingItemRequestsCount }} pending item request(s)">{{ $pendingItemRequestsCount > 99 ? '99+' : $pendingItemRequestsCount }}</span>
-                                @endif
-                            </a></li>
-                        @elseif($isDepartmentSupervisor)
-                            <li><a href="{{ route('requests.index') }}" {{ ($myPendingItemRequestsCount ?? 0) > 0 ? 'class="inv-dropdown-item-with-badge"' : '' }} role="menuitem">
-                                <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h10M4 17h7"/></svg>
-                                Pending Items
-                                @if(($myPendingItemRequestsCount ?? 0) > 0)
-                                    <span class="inv-dropdown-notification-badge" aria-label="{{ $myPendingItemRequestsCount }} request(s) pending approval">{{ $myPendingItemRequestsCount > 99 ? '99+' : $myPendingItemRequestsCount }}</span>
-                                @endif
-                            </a></li>
-                        @endif
-                        <li><a href="{{ route('settings.index') }}" role="menuitem">
-                            <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M20 6H10m0 0a2 2 0 1 0-4 0m4 0a2 2 0 1 1-4 0m0 0H4m16 6h-2m0 0a2 2 0 1 0-4 0m4 0a2 2 0 1 1-4 0m0 0H4m16 6H10m0 0a2 2 0 1 0-4 0m4 0a2 2 0 1 1-4 0m0 0H4"/></svg>
-                            Settings
-                        </a></li>
-                        @if(auth()->user()->role === 'Store Room Supervisor')
-                        <li><a href="{{ route('login-logs.index') }}" role="menuitem">
-                            <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14v3m-3-6V7a3 3 0 1 1 6 0v4m-8 0h10a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z"/></svg>
-                            Login Logs
-                        </a></li>
-                        @endif
-                        <li class="inv-user-dropdown-border"><form action="{{ route('logout') }}" method="post" style="margin:0;">
-                            @csrf
-                            <button type="submit" class="inv-user-dropdown-signout" role="menuitem">
-                                <svg class="inv-user-dropdown-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H8m12 0-4 4m4-4-4-4M9 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h2"/></svg>
-                                Sign out
-                            </button>
-                        </form></li>
-                    </ul>
-                </div>
-            </div>
-        </header>
+            @include('partials.topbar-profile')
+            {{-- Removed navbar dropdown menu --}}
+                </header>
 
-        <main class="inv-content">
+                <main class="inv-content">
         @if(session('message'))
             <div id="inv-flash-alert" class="inv-alert {{ session('messageType', 'success') === 'danger' ? 'danger' : 'success' }}">
                 <i class="fas fa-info-circle"></i>
@@ -138,20 +48,27 @@
             $sanitationLocations = $sanitationRecords->pluck('location')->map(fn ($v) => $v ?: '—')->unique()->sort()->values();
             $toolsLocations = $toolsRecords->pluck('location')->map(fn ($v) => $v ?: '—')->unique()->sort()->values();
 
+            // Still used to toggle the legacy category panes below.
             $activeTab = request()->query('tab', 'inventory');
-            if (! in_array($activeTab, ['inventory', 'adjustment-history'], true)) {
+            $allowedTabs = [
+                'inventory',
+                'mechanical',
+                'office-supplies',
+                'cleaning',
+                'industrial-supplies',
+                'production-supplies',
+                'sanitation',
+                'electrical',
+                'chemical',
+                'safety',
+                'power-plant',
+                'tools',
+            ];
+            if (! in_array($activeTab, $allowedTabs, true)) {
                 $activeTab = 'inventory';
             }
         @endphp
-
-        <div class="inv-main-tabs" role="tablist">
-            <a href="{{ route('inventory.index', ['tab' => 'inventory']) }}" class="{{ $activeTab === 'inventory' ? 'active' : '' }}">Inventory</a>
-            @if($isStoreRoom)
-                <a href="{{ route('inventory.index', ['tab' => 'adjustment-history']) }}" class="{{ $activeTab === 'adjustment-history' ? 'active' : '' }}">History</a>
-            @endif
-        </div>
-
-        <div class="inv-tab-pane {{ $activeTab === 'inventory' ? 'active' : '' }}" id="inventory">
+        <div class="inv-tab-pane active" id="inventory">
             @if($isStoreRoom)
             <div class="inv-action-bar">
                 <button type="button" class="inv-btn" id="add-unified-item-btn"><i class="fas fa-plus"></i> Add New Item</button>
@@ -161,9 +78,9 @@
                 <label class="inv-filter-label">Stock:</label>
                 <select class="inv-filter-select" id="filter-stock-inventory-table" aria-label="Filter by stock">
                     <option value="all" {{ request('stock') === 'all' || !request('stock') ? 'selected' : '' }}>All</option>
-                    <option value="low" {{ request('stock') === 'low' ? 'selected' : '' }}>Low stock only</option>
-                    <option value="in_stock" {{ request('stock') === 'in_stock' ? 'selected' : '' }}>In stock</option>
-                    <option value="out" {{ request('stock') === 'out' ? 'selected' : '' }}>Out of stock</option>
+                    <option value="need_pr" {{ request('stock') === 'need_pr' ? 'selected' : '' }}>Need PR</option>
+                    <option value="normal" {{ request('stock') === 'normal' ? 'selected' : '' }}>Normal</option>
+                    <option value="above_max" {{ request('stock') === 'above_max' ? 'selected' : '' }}>Above max</option>
                 </select>
                 @unless($isDepartmentSupervisor)
                 <label class="inv-filter-label">Location:</label>
@@ -181,6 +98,12 @@
                         <option value="{{ $cat['slug'] }}" {{ request('category') === $cat['slug'] ? 'selected' : '' }}>{{ $cat['label'] }}</option>
                     @endforeach
                 </select>
+                <label class="inv-filter-label">Status:</label>
+                <select class="inv-filter-select" id="filter-status-inventory-table" aria-label="Filter by status">
+                    <option value="all">All</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
             </div>
             <div class="table-responsive" style="display: none;">
                 <table class="inv-table" id="inventory-table">
@@ -190,12 +113,11 @@
                             <th>Description</th>
                             <th>Category</th>
                             <th>Quantity</th>
-                            <th>Status</th>
                             <th>Brand</th>
                             <th>Location</th>
-                            <th>Date Arrived</th>
                             <th>Expiration Date</th>
-                            <th>Notes</th>
+                            <th>Remarks</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -203,13 +125,25 @@
                         @forelse(($inventoryItems ?? collect()) as $row)
                             @php
                                 $qty = (int) ($row['quantity'] ?? 0);
-                                $stockStatus = $qty <= 0 ? 'OUT OF STOCK' : 'In Stock';
-                                $badgeClass = $qty <= 0 ? 'out' : 'in-stock';
                                 $minStock = $row['min_stock'] ?? null;
+                                $maxStock = $row['max_stock'] ?? null;
                                 $isLowStock = $minStock !== null && $qty <= (int) $minStock;
+                                $isAboveMax = $maxStock !== null && $qty > (int) $maxStock;
                                 $rowLocation = $row['location'] ?? '—';
                                 $imageUrl = ! empty($row['image_path']) ? asset('storage/'.$row['image_path']) : '';
                                 $updatedAt = $row['updated_at']?->format('M d, Y H:i') ?? 'N/A';
+                                $remarksLabel = null;
+                                $remarksStyle = '';
+                                if ($maxStock !== null && $qty > (int) $maxStock) {
+                                    $remarksLabel = 'ABOVE MAX';
+                                    $remarksStyle = 'background:var(--inv-primary);color:#fff;';
+                                } elseif ($qty === 0 || ($minStock !== null && $qty <= (int) $minStock)) {
+                                    $remarksLabel = 'NEED PR';
+                                    $remarksStyle = 'background:#dc2626;color:#fff;';
+                                } elseif ($minStock !== null || $maxStock !== null) {
+                                    $remarksLabel = 'NORMAL';
+                                    $remarksStyle = 'background:#16a34a;color:#fff;';
+                                }
                             @endphp
                             <tr
                                 data-id="{{ $row['id'] }}"
@@ -220,14 +154,18 @@
                                 data-updated="{{ $updatedAt }}"
                                 data-low-stock="{{ $isLowStock ? '1' : '0' }}"
                                 data-out-of-stock="{{ $qty <= 0 ? '1' : '0' }}"
+                                data-above-max="{{ $isAboveMax ? '1' : '0' }}"
                                 data-location="{{ $rowLocation }}"
                                 data-image="{{ $imageUrl }}"
+                                data-date-arrived="{{ $row['date_arrived'] ?? '' }}"
+                                data-expiration="{{ $row['expiration_date'] ?? '' }}"
+                                data-notes="{{ $row['notes'] ?? '' }}"
+                                data-is-active="{{ ($row['is_active'] ?? true) ? '1' : '0' }}"
                             >
                                 <td>{{ $row['id'] }}</td>
                                 <td>{{ $row['item_name'] }}</td>
                                 <td>{{ $row['category_label'] }}</td>
                                 <td class="qty-cell"><span class="qty-value">{{ $qty }}</span></td>
-                                <td><span class="inv-badge {{ $badgeClass }}">{{ $stockStatus }}</span></td>
                                 <td>
                                     @if(!empty($row['brand']))
                                         <span class="inv-badge brand">{{ $row['brand'] }}</span>
@@ -236,12 +174,24 @@
                                     @endif
                                 </td>
                                 <td>{{ $row['location'] ?? '—' }}</td>
-                                <td>{{ $row['date_arrived'] ? \Illuminate\Support\Carbon::parse($row['date_arrived'])->format('M d, Y') : '—' }}</td>
-                                <td><span class="inv-expiration-date">{{ $row['expiration_date'] ? \Illuminate\Support\Carbon::parse($row['expiration_date'])->format('M d, Y') : '—' }}</span></td>
-                                <td>{{ $row['notes'] ?? '' }}</td>
+                                <td><span class="inv-expiration-date">{{ $row['expiration_date'] ? \Illuminate\Support\Carbon::parse($row['expiration_date'])->format('F d,Y') : '—' }}</span></td>
+                                <td class="inv-remarks-center">
+                                    @if($remarksLabel)
+                                        <span class="inv-badge" style="{{ $remarksStyle }}">{{ $remarksLabel }}</span>
+                                    @else
+                                        —
+                                    @endif
+                                </td>
+                                <td class="inv-status-cell inv-status-center">
+                                    @php $rowActive = (bool) ($row['is_active'] ?? true); @endphp
+                                    <span class="inv-badge inv-status-badge {{ $rowActive ? 'inv-status-active' : 'inv-status-inactive' }}" aria-label="Status">{{ $rowActive ? 'Active' : 'Inactive' }}</span>
+                                </td>
                                 <td>
                                     <div class="inv-actions">
-                                        <a href="{{ route('inventory.barcode', ['item_code' => $row['id'], 'item_description' => $row['item_name'] ?? '']) }}" target="_blank" rel="noopener noreferrer" class="inv-action-btn barcode" title="Generate barcode"><i class="fas fa-barcode"></i></a>
+                                        @if($isStoreRoom)
+                                            <button type="button" class="inv-action-btn barcode" title="QR code" data-item-code="{{ $row['id'] }}" data-item-description="{{ $row['item_name'] ?? '' }}" data-item-image="{{ $imageUrl }}"><i class="fas fa-qrcode"></i></button>
+                                            <button type="button" class="inv-action-btn toggle-status" title="{{ $rowActive ? 'Set Inactive' : 'Set Active' }}" data-id="{{ $row['id'] }}" data-category-type="{{ $row['category_type'] ?? '' }}" data-is-active="{{ $rowActive ? '1' : '0' }}" aria-label="{{ $rowActive ? 'Set Inactive' : 'Set Active' }}"><i class="fas fa-{{ $rowActive ? 'toggle-on' : 'toggle-off' }}"></i></button>
+                                        @endif
                                         <button type="button" class="inv-action-btn view" title="View"><i class="fas fa-eye"></i></button>
                                         @if($isStoreRoom)
                                             <button type="button" class="inv-action-btn edit" title="Edit"><i class="fas fa-edit"></i></button>
@@ -256,7 +206,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="11" style="text-align: center; padding: 24px;">No inventory records yet.</td></tr>
+                            <tr><td colspan="10" style="text-align: center; padding: 24px;">No inventory records yet.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -276,6 +226,7 @@
                     <option value="low">Low stock only</option>
                     <option value="in_stock">In stock</option>
                     <option value="out">Out of stock</option>
+                    <option value="above_max">Above max</option>
                 </select>
                 @unless($isDepartmentSupervisor)
                 <label class="inv-filter-label">Location:</label>
@@ -294,12 +245,12 @@
                             <th>Item Code</th>
                             <th>Description</th>
                             <th>Quantity</th>
-                            <th>Status</th>
                             <th>Brand</th>
                             <th>Location</th>
                             <th>Date Arrived</th>
                             <th>Expiration Date</th>
                             <th>Notes</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -307,16 +258,15 @@
                         @forelse($mechanicalRecords as $record)
                             @php
                                 $qty = (int) $record->quantity;
-                                $stockStatus = $qty <= 0 ? 'OUT OF STOCK' : 'In Stock';
-                                $badgeClass = $qty <= 0 ? 'out' : 'in-stock';
                                 $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock;
+                                $isAboveMax = $record->max_stock !== null && $qty > (int) $record->max_stock;
                                 $rowLocation = $record->location ?? '—';
+                                $recActive = (bool) ($record->is_active ?? true);
                             @endphp
-                            <tr data-id="{{ $record->id }}" data-type="mechanical" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}">
+                            <tr data-id="{{ $record->id }}" data-type="mechanical" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-above-max="{{ $isAboveMax ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}" data-is-active="{{ $recActive ? '1' : '0' }}">
                                 <td>{{ $record->id }}</td>
                                 <td>{{ $record->item_name }}</td>
                                 <td class="qty-cell"><span class="qty-value">{{ $record->quantity }}</span></td>
-                                <td><span class="inv-badge {{ $badgeClass }}">{{ $stockStatus }}</span></td>
                                 <td>
                                     @if($record->brand)
                                         <span class="inv-badge brand">{{ $record->brand }}</span>
@@ -325,12 +275,18 @@
                                     @endif
                                 </td>
                                 <td>{{ $record->location ?? '—' }}</td>
-                                <td>{{ $record->date_arrived?->format('M d, Y') ?? '—' }}</td>
-                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('M d, Y') ?? '—' }}</span></td>
+                                <td>{{ $record->date_arrived?->format('F d,Y') ?? '—' }}</td>
+                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('F d,Y') ?? '—' }}</span></td>
                                 <td>{{ $record->notes ?? '' }}</td>
+                                <td class="inv-status-cell inv-status-center">
+                                    <span class="inv-badge inv-status-badge {{ $recActive ? 'inv-status-active' : 'inv-status-inactive' }}" aria-label="Status">{{ $recActive ? 'Active' : 'Inactive' }}</span>
+                                </td>
                                 <td>
                                     <div class="inv-actions">
-                                        <a href="{{ route('inventory.barcode', ['item_code' => $record->id, 'item_description' => $record->item_name]) }}" target="_blank" rel="noopener noreferrer" class="inv-action-btn barcode" title="Generate barcode"><i class="fas fa-barcode"></i></a>
+                                        @if($isStoreRoom)
+                                            <button type="button" class="inv-action-btn barcode" title="QR code" data-item-code="{{ $record->id }}" data-item-description="{{ $record->item_name }}" data-item-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}"><i class="fas fa-qrcode"></i></button>
+                                            <button type="button" class="inv-action-btn toggle-status" title="{{ $recActive ? 'Set Inactive' : 'Set Active' }}" data-id="{{ $record->id }}" data-category-type="mechanical" data-is-active="{{ $recActive ? '1' : '0' }}" aria-label="{{ $recActive ? 'Set Inactive' : 'Set Active' }}"><i class="fas fa-{{ $recActive ? 'toggle-on' : 'toggle-off' }}"></i></button>
+                                        @endif
                                         <button type="button" class="inv-action-btn view" title="View" data-id="{{ $record->id }}" data-type="mechanical"><i class="fas fa-eye"></i></button>
                                         @if($isStoreRoom)
                                             <button type="button" class="inv-action-btn edit" title="Edit" data-id="{{ $record->id }}" data-type="mechanical"><i class="fas fa-edit"></i></button>
@@ -368,6 +324,7 @@
                     <option value="low">Low stock only</option>
                     <option value="in_stock">In stock</option>
                     <option value="out">Out of stock</option>
+                    <option value="above_max">Above max</option>
                 </select>
                 @unless($isDepartmentSupervisor)
                 <label class="inv-filter-label">Location:</label>
@@ -386,12 +343,12 @@
                             <th>Item Code</th>
                             <th>Description</th>
                             <th>Quantity</th>
-                            <th>Status</th>
                             <th>Brand</th>
                             <th>Location</th>
                             <th>Date Arrived</th>
                             <th>Expiration Date</th>
                             <th>Notes</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -399,16 +356,15 @@
                         @forelse($officeSuppliesRecords as $record)
                             @php
                                 $qty = (int) $record->quantity;
-                                $stockStatus = $qty <= 0 ? 'OUT OF STOCK' : 'In Stock';
-                                $badgeClass = $qty <= 0 ? 'out' : 'in-stock';
                                 $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock;
+                                $isAboveMax = $record->max_stock !== null && $qty > (int) $record->max_stock;
                                 $rowLocation = $record->location ?? '—';
+                                $recActive = (bool) ($record->is_active ?? true);
                             @endphp
-                            <tr data-id="{{ $record->id }}" data-type="office-supplies" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}">
+                            <tr data-id="{{ $record->id }}" data-type="office-supplies" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-above-max="{{ $isAboveMax ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}" data-is-active="{{ $recActive ? '1' : '0' }}">
                                 <td>{{ $record->id }}</td>
                                 <td>{{ $record->item_name }}</td>
                                 <td class="qty-cell"><span class="qty-value">{{ $record->quantity }}</span></td>
-                                <td><span class="inv-badge {{ $badgeClass }}">{{ $stockStatus }}</span></td>
                                 <td>
                                     @if($record->brand)
                                         <span class="inv-badge brand">{{ $record->brand }}</span>
@@ -417,12 +373,18 @@
                                     @endif
                                 </td>
                                 <td>{{ $record->location ?? '—' }}</td>
-                                <td>{{ $record->date_arrived?->format('M d, Y') ?? '—' }}</td>
-                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('M d, Y') ?? '—' }}</span></td>
+                                <td>{{ $record->date_arrived?->format('F d,Y') ?? '—' }}</td>
+                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('F d,Y') ?? '—' }}</span></td>
                                 <td>{{ $record->notes ?? '' }}</td>
+                                <td class="inv-status-cell inv-status-center">
+                                    <span class="inv-badge inv-status-badge {{ $recActive ? 'inv-status-active' : 'inv-status-inactive' }}" aria-label="Status">{{ $recActive ? 'Active' : 'Inactive' }}</span>
+                                </td>
                                 <td>
                                     <div class="inv-actions">
-                                        <a href="{{ route('inventory.barcode', ['item_code' => $record->id, 'item_description' => $record->item_name]) }}" target="_blank" rel="noopener noreferrer" class="inv-action-btn barcode" title="Generate barcode"><i class="fas fa-barcode"></i></a>
+                                        @if($isStoreRoom)
+                                            <button type="button" class="inv-action-btn barcode" title="QR code" data-item-code="{{ $record->id }}" data-item-description="{{ $record->item_name }}" data-item-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}"><i class="fas fa-qrcode"></i></button>
+                                            <button type="button" class="inv-action-btn toggle-status" title="{{ $recActive ? 'Set Inactive' : 'Set Active' }}" data-id="{{ $record->id }}" data-category-type="office-supplies" data-is-active="{{ $recActive ? '1' : '0' }}" aria-label="{{ $recActive ? 'Set Inactive' : 'Set Active' }}"><i class="fas fa-{{ $recActive ? 'toggle-on' : 'toggle-off' }}"></i></button>
+                                        @endif
                                         <button type="button" class="inv-action-btn view" title="View" data-id="{{ $record->id }}" data-type="office-supplies"><i class="fas fa-eye"></i></button>
                                         @if($isStoreRoom)
                                             <button type="button" class="inv-action-btn edit" title="Edit" data-id="{{ $record->id }}" data-type="office-supplies"><i class="fas fa-edit"></i></button>
@@ -460,6 +422,7 @@
                     <option value="low">Low stock only</option>
                     <option value="in_stock">In stock</option>
                     <option value="out">Out of stock</option>
+                    <option value="above_max">Above max</option>
                 </select>
                 @unless($isDepartmentSupervisor)
                 <label class="inv-filter-label">Location:</label>
@@ -478,12 +441,12 @@
                             <th>Item Code</th>
                             <th>Description</th>
                             <th>Quantity</th>
-                            <th>Status</th>
                             <th>Brand</th>
                             <th>Location</th>
                             <th>Date Arrived</th>
                             <th>Expiration Date</th>
                             <th>Notes</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -491,16 +454,15 @@
                         @forelse($electricalRecords as $record)
                             @php
                                 $qty = (int) $record->quantity;
-                                $stockStatus = $qty <= 0 ? 'OUT OF STOCK' : 'In Stock';
-                                $badgeClass = $qty <= 0 ? 'out' : 'in-stock';
                                 $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock;
+                                $isAboveMax = $record->max_stock !== null && $qty > (int) $record->max_stock;
                                 $rowLocation = $record->location ?? '—';
+                                $recActive = (bool) ($record->is_active ?? true);
                             @endphp
-                            <tr data-id="{{ $record->id }}" data-type="electrical" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}">
+                            <tr data-id="{{ $record->id }}" data-type="electrical" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-above-max="{{ $isAboveMax ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}" data-is-active="{{ $recActive ? '1' : '0' }}">
                                 <td>{{ $record->id }}</td>
                                 <td>{{ $record->item_name }}</td>
                                 <td class="qty-cell"><span class="qty-value">{{ $record->quantity }}</span></td>
-                                <td><span class="inv-badge {{ $badgeClass }}">{{ $stockStatus }}</span></td>
                                 <td>
                                     @if($record->brand)
                                         <span class="inv-badge brand">{{ $record->brand }}</span>
@@ -509,12 +471,18 @@
                                     @endif
                                 </td>
                                 <td>{{ $record->location ?? '—' }}</td>
-                                <td>{{ $record->date_arrived?->format('M d, Y') ?? '—' }}</td>
-                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('M d, Y') ?? '—' }}</span></td>
+                                <td>{{ $record->date_arrived?->format('F d,Y') ?? '—' }}</td>
+                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('F d,Y') ?? '—' }}</span></td>
                                 <td>{{ $record->notes ?? '' }}</td>
+                                <td class="inv-status-cell inv-status-center">
+                                    <span class="inv-badge inv-status-badge {{ $recActive ? 'inv-status-active' : 'inv-status-inactive' }}" aria-label="Status">{{ $recActive ? 'Active' : 'Inactive' }}</span>
+                                </td>
                                 <td>
                                     <div class="inv-actions">
-                                        <a href="{{ route('inventory.barcode', ['item_code' => $record->id, 'item_description' => $record->item_name]) }}" target="_blank" rel="noopener noreferrer" class="inv-action-btn barcode" title="Generate barcode"><i class="fas fa-barcode"></i></a>
+                                        @if($isStoreRoom)
+                                            <button type="button" class="inv-action-btn barcode" title="QR code" data-item-code="{{ $record->id }}" data-item-description="{{ $record->item_name }}" data-item-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}"><i class="fas fa-qrcode"></i></button>
+                                            <button type="button" class="inv-action-btn toggle-status" title="{{ $recActive ? 'Set Inactive' : 'Set Active' }}" data-id="{{ $record->id }}" data-category-type="electrical" data-is-active="{{ $recActive ? '1' : '0' }}" aria-label="{{ $recActive ? 'Set Inactive' : 'Set Active' }}"><i class="fas fa-{{ $recActive ? 'toggle-on' : 'toggle-off' }}"></i></button>
+                                        @endif
                                         <button type="button" class="inv-action-btn view" title="View" data-id="{{ $record->id }}"><i class="fas fa-eye"></i></button>
                                         @if($isStoreRoom)
                                             <button type="button" class="inv-action-btn edit" title="Edit" data-id="{{ $record->id }}"><i class="fas fa-edit"></i></button>
@@ -552,6 +520,7 @@
                     <option value="low">Low stock only</option>
                     <option value="in_stock">In stock</option>
                     <option value="out">Out of stock</option>
+                    <option value="above_max">Above max</option>
                 </select>
                 @unless($isDepartmentSupervisor)
                 <label class="inv-filter-label">Location:</label>
@@ -570,12 +539,12 @@
                             <th>Item Code</th>
                             <th>Description</th>
                             <th>Quantity</th>
-                            <th>Status</th>
                             <th>Brand</th>
                             <th>Location</th>
                             <th>Date Arrived</th>
                             <th>Expiration Date</th>
                             <th>Notes</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -583,16 +552,15 @@
                         @forelse($chemicalRecords as $record)
                             @php
                                 $qty = (int) $record->quantity;
-                                $stockStatus = $qty <= 0 ? 'OUT OF STOCK' : 'In Stock';
-                                $badgeClass = $qty <= 0 ? 'out' : 'in-stock';
                                 $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock;
+                                $isAboveMax = $record->max_stock !== null && $qty > (int) $record->max_stock;
                                 $rowLocation = $record->location ?? '—';
+                                $recActive = (bool) ($record->is_active ?? true);
                             @endphp
-                            <tr data-id="{{ $record->id }}" data-type="chemical" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}">
+                            <tr data-id="{{ $record->id }}" data-type="chemical" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-above-max="{{ $isAboveMax ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}" data-is-active="{{ $recActive ? '1' : '0' }}">
                                 <td>{{ $record->id }}</td>
                                 <td>{{ $record->item_name }}</td>
                                 <td class="qty-cell"><span class="qty-value">{{ $record->quantity }}</span></td>
-                                <td><span class="inv-badge {{ $badgeClass }}">{{ $stockStatus }}</span></td>
                                 <td>
                                     @if($record->brand)
                                         <span class="inv-badge brand">{{ $record->brand }}</span>
@@ -601,12 +569,18 @@
                                     @endif
                                 </td>
                                 <td>{{ $record->location ?? '—' }}</td>
-                                <td>{{ $record->date_arrived?->format('M d, Y') ?? '—' }}</td>
-                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('M d, Y') ?? '—' }}</span></td>
+                                <td>{{ $record->date_arrived?->format('F d,Y') ?? '—' }}</td>
+                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('F d,Y') ?? '—' }}</span></td>
                                 <td>{{ $record->notes ?? '' }}</td>
+                                <td class="inv-status-cell inv-status-center">
+                                    <span class="inv-badge inv-status-badge {{ $recActive ? 'inv-status-active' : 'inv-status-inactive' }}" aria-label="Status">{{ $recActive ? 'Active' : 'Inactive' }}</span>
+                                </td>
                                 <td>
                                     <div class="inv-actions">
-                                        <a href="{{ route('inventory.barcode', ['item_code' => $record->id, 'item_description' => $record->item_name]) }}" target="_blank" rel="noopener noreferrer" class="inv-action-btn barcode" title="Generate barcode"><i class="fas fa-barcode"></i></a>
+                                        @if($isStoreRoom)
+                                            <button type="button" class="inv-action-btn barcode" title="QR code" data-item-code="{{ $record->id }}" data-item-description="{{ $record->item_name }}" data-item-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}"><i class="fas fa-qrcode"></i></button>
+                                            <button type="button" class="inv-action-btn toggle-status" title="{{ $recActive ? 'Set Inactive' : 'Set Active' }}" data-id="{{ $record->id }}" data-category-type="chemical" data-is-active="{{ $recActive ? '1' : '0' }}" aria-label="{{ $recActive ? 'Set Inactive' : 'Set Active' }}"><i class="fas fa-{{ $recActive ? 'toggle-on' : 'toggle-off' }}"></i></button>
+                                        @endif
                                         <button type="button" class="inv-action-btn view" title="View" data-id="{{ $record->id }}"><i class="fas fa-eye"></i></button>
                                         @if($isStoreRoom)
                                             <button type="button" class="inv-action-btn edit" title="Edit" data-id="{{ $record->id }}"><i class="fas fa-edit"></i></button>
@@ -644,6 +618,7 @@
                     <option value="low">Low stock only</option>
                     <option value="in_stock">In stock</option>
                     <option value="out">Out of stock</option>
+                    <option value="above_max">Above max</option>
                 </select>
                 @unless($isDepartmentSupervisor)
                 <label class="inv-filter-label">Location:</label>
@@ -662,12 +637,12 @@
                             <th>Item Code</th>
                             <th>Description</th>
                             <th>Quantity</th>
-                            <th>Status</th>
                             <th>Brand</th>
                             <th>Location</th>
                             <th>Date Arrived</th>
                             <th>Expiration Date</th>
                             <th>Notes</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -675,16 +650,15 @@
                         @forelse($safetyRecords as $record)
                             @php
                                 $qty = (int) $record->quantity;
-                                $stockStatus = $qty <= 0 ? 'OUT OF STOCK' : 'In Stock';
-                                $badgeClass = $qty <= 0 ? 'out' : 'in-stock';
                                 $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock;
+                                $isAboveMax = $record->max_stock !== null && $qty > (int) $record->max_stock;
                                 $rowLocation = $record->location ?? '—';
+                                $recActive = (bool) ($record->is_active ?? true);
                             @endphp
-                            <tr data-id="{{ $record->id }}" data-type="safety" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}">
+                            <tr data-id="{{ $record->id }}" data-type="safety" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-above-max="{{ $isAboveMax ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}" data-is-active="{{ $recActive ? '1' : '0' }}">
                                 <td>{{ $record->id }}</td>
                                 <td>{{ $record->item_name }}</td>
                                 <td class="qty-cell"><span class="qty-value">{{ $record->quantity }}</span></td>
-                                <td><span class="inv-badge {{ $badgeClass }}">{{ $stockStatus }}</span></td>
                                 <td>
                                     @if($record->brand)
                                         <span class="inv-badge brand">{{ $record->brand }}</span>
@@ -693,12 +667,18 @@
                                     @endif
                                 </td>
                                 <td>{{ $record->location ?? '—' }}</td>
-                                <td>{{ $record->date_arrived?->format('M d, Y') ?? '—' }}</td>
-                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('M d, Y') ?? '—' }}</span></td>
+                                <td>{{ $record->date_arrived?->format('F d,Y') ?? '—' }}</td>
+                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('F d,Y') ?? '—' }}</span></td>
                                 <td>{{ $record->notes ?? '' }}</td>
+                                <td class="inv-status-cell inv-status-center">
+                                    <span class="inv-badge inv-status-badge {{ $recActive ? 'inv-status-active' : 'inv-status-inactive' }}" aria-label="Status">{{ $recActive ? 'Active' : 'Inactive' }}</span>
+                                </td>
                                 <td>
                                     <div class="inv-actions">
-                                        <a href="{{ route('inventory.barcode', ['item_code' => $record->id, 'item_description' => $record->item_name]) }}" target="_blank" rel="noopener noreferrer" class="inv-action-btn barcode" title="Generate barcode"><i class="fas fa-barcode"></i></a>
+                                        @if($isStoreRoom)
+                                            <button type="button" class="inv-action-btn barcode" title="QR code" data-item-code="{{ $record->id }}" data-item-description="{{ $record->item_name }}" data-item-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}"><i class="fas fa-qrcode"></i></button>
+                                            <button type="button" class="inv-action-btn toggle-status" title="{{ $recActive ? 'Set Inactive' : 'Set Active' }}" data-id="{{ $record->id }}" data-category-type="safety" data-is-active="{{ $recActive ? '1' : '0' }}" aria-label="{{ $recActive ? 'Set Inactive' : 'Set Active' }}"><i class="fas fa-{{ $recActive ? 'toggle-on' : 'toggle-off' }}"></i></button>
+                                        @endif
                                         <button type="button" class="inv-action-btn view" title="View" data-id="{{ $record->id }}"><i class="fas fa-eye"></i></button>
                                         @if($isStoreRoom)
                                             <button type="button" class="inv-action-btn edit" title="Edit" data-id="{{ $record->id }}"><i class="fas fa-edit"></i></button>
@@ -736,6 +716,7 @@
                     <option value="low">Low stock only</option>
                     <option value="in_stock">In stock</option>
                     <option value="out">Out of stock</option>
+                    <option value="above_max">Above max</option>
                 </select>
                 @unless($isDepartmentSupervisor)
                 <label class="inv-filter-label">Location:</label>
@@ -754,12 +735,12 @@
                             <th>Item Code</th>
                             <th>Description</th>
                             <th>Quantity</th>
-                            <th>Status</th>
                             <th>Brand</th>
                             <th>Location</th>
                             <th>Date Arrived</th>
                             <th>Expiration Date</th>
                             <th>Notes</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -767,16 +748,15 @@
                         @forelse($cleaningRecords as $record)
                             @php
                                 $qty = (int) $record->quantity;
-                                $stockStatus = $qty <= 0 ? 'OUT OF STOCK' : 'In Stock';
-                                $badgeClass = $qty <= 0 ? 'out' : 'in-stock';
                                 $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock;
+                                $isAboveMax = $record->max_stock !== null && $qty > (int) $record->max_stock;
                                 $rowLocation = $record->location ?? '—';
+                                $recActive = (bool) ($record->is_active ?? true);
                             @endphp
-                            <tr data-id="{{ $record->id }}" data-type="cleaning" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}">
+                            <tr data-id="{{ $record->id }}" data-type="cleaning" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-above-max="{{ $isAboveMax ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}" data-is-active="{{ $recActive ? '1' : '0' }}">
                                 <td>{{ $record->id }}</td>
                                 <td>{{ $record->item_name }}</td>
                                 <td class="qty-cell"><span class="qty-value">{{ $record->quantity }}</span></td>
-                                <td><span class="inv-badge {{ $badgeClass }}">{{ $stockStatus }}</span></td>
                                 <td>
                                     @if($record->brand)
                                         <span class="inv-badge brand">{{ $record->brand }}</span>
@@ -785,12 +765,18 @@
                                     @endif
                                 </td>
                                 <td>{{ $record->location ?? '—' }}</td>
-                                <td>{{ $record->date_arrived?->format('M d, Y') ?? '—' }}</td>
-                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('M d, Y') ?? '—' }}</span></td>
+                                <td>{{ $record->date_arrived?->format('F d,Y') ?? '—' }}</td>
+                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('F d,Y') ?? '—' }}</span></td>
                                 <td>{{ $record->notes ?? '' }}</td>
+                                <td class="inv-status-cell inv-status-center">
+                                    <span class="inv-badge inv-status-badge {{ $recActive ? 'inv-status-active' : 'inv-status-inactive' }}" aria-label="Status">{{ $recActive ? 'Active' : 'Inactive' }}</span>
+                                </td>
                                 <td>
                                     <div class="inv-actions">
-                                        <a href="{{ route('inventory.barcode', ['item_code' => $record->id, 'item_description' => $record->item_name]) }}" target="_blank" rel="noopener noreferrer" class="inv-action-btn barcode" title="Generate barcode"><i class="fas fa-barcode"></i></a>
+                                        @if($isStoreRoom)
+                                            <button type="button" class="inv-action-btn barcode" title="QR code" data-item-code="{{ $record->id }}" data-item-description="{{ $record->item_name }}" data-item-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}"><i class="fas fa-qrcode"></i></button>
+                                            <button type="button" class="inv-action-btn toggle-status" title="{{ $recActive ? 'Set Inactive' : 'Set Active' }}" data-id="{{ $record->id }}" data-category-type="cleaning" data-is-active="{{ $recActive ? '1' : '0' }}" aria-label="{{ $recActive ? 'Set Inactive' : 'Set Active' }}"><i class="fas fa-{{ $recActive ? 'toggle-on' : 'toggle-off' }}"></i></button>
+                                        @endif
                                         <button type="button" class="inv-action-btn view" title="View" data-id="{{ $record->id }}"><i class="fas fa-eye"></i></button>
                                         @if($isStoreRoom)
                                             <button type="button" class="inv-action-btn edit" title="Edit" data-id="{{ $record->id }}"><i class="fas fa-edit"></i></button>
@@ -828,6 +814,7 @@
                     <option value="low">Low stock only</option>
                     <option value="in_stock">In stock</option>
                     <option value="out">Out of stock</option>
+                    <option value="above_max">Above max</option>
                 </select>
                 @unless($isDepartmentSupervisor)
                 <label class="inv-filter-label">Location:</label>
@@ -846,31 +833,36 @@
                             <th>Item Code</th>
                             <th>Description</th>
                             <th>Quantity</th>
-                            <th>Status</th>
                             <th>Brand</th>
                             <th>Location</th>
                             <th>Date Arrived</th>
                             <th>Expiration Date</th>
                             <th>Notes</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($powerPlantRecords as $record)
-                            @php $qty = (int) $record->quantity; $stockStatus = $qty <= 0 ? 'OUT OF STOCK' : 'In Stock'; $badgeClass = $qty <= 0 ? 'out' : 'in-stock'; $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock; $rowLocation = $record->location ?? '—'; @endphp
-                            <tr data-id="{{ $record->id }}" data-type="power-plant" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}">
+                            @php $qty = (int) $record->quantity; $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock; $isAboveMax = $record->max_stock !== null && $qty > (int) $record->max_stock; $rowLocation = $record->location ?? '—'; $recActive = (bool) ($record->is_active ?? true); @endphp
+                            <tr data-id="{{ $record->id }}" data-type="power-plant" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-above-max="{{ $isAboveMax ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}" data-is-active="{{ $recActive ? '1' : '0' }}">
                                 <td>{{ $record->id }}</td>
                                 <td>{{ $record->item_name }}</td>
                                 <td class="qty-cell"><span class="qty-value">{{ $record->quantity }}</span></td>
-                                <td><span class="inv-badge {{ $badgeClass }}">{{ $stockStatus }}</span></td>
                                 <td>@if($record->brand)<span class="inv-badge brand">{{ $record->brand }}</span>@else—@endif</td>
                                 <td>{{ $record->location ?? '—' }}</td>
-                                <td>{{ $record->date_arrived?->format('M d, Y') ?? '—' }}</td>
-                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('M d, Y') ?? '—' }}</span></td>
+                                <td>{{ $record->date_arrived?->format('F d,Y') ?? '—' }}</td>
+                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('F d,Y') ?? '—' }}</span></td>
                                 <td>{{ $record->notes ?? '' }}</td>
+                                <td class="inv-status-cell inv-status-center">
+                                    <span class="inv-badge inv-status-badge {{ $recActive ? 'inv-status-active' : 'inv-status-inactive' }}" aria-label="Status">{{ $recActive ? 'Active' : 'Inactive' }}</span>
+                                </td>
                                 <td>
                                     <div class="inv-actions">
-                                        <a href="{{ route('inventory.barcode', ['item_code' => $record->id, 'item_description' => $record->item_name]) }}" target="_blank" rel="noopener noreferrer" class="inv-action-btn barcode" title="Generate barcode"><i class="fas fa-barcode"></i></a>
+                                        @if($isStoreRoom)
+                                            <button type="button" class="inv-action-btn barcode" title="QR code" data-item-code="{{ $record->id }}" data-item-description="{{ $record->item_name }}" data-item-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}"><i class="fas fa-qrcode"></i></button>
+                                            <button type="button" class="inv-action-btn toggle-status" title="{{ $recActive ? 'Set Inactive' : 'Set Active' }}" data-id="{{ $record->id }}" data-category-type="power-plant" data-is-active="{{ $recActive ? '1' : '0' }}" aria-label="{{ $recActive ? 'Set Inactive' : 'Set Active' }}"><i class="fas fa-{{ $recActive ? 'toggle-on' : 'toggle-off' }}"></i></button>
+                                        @endif
                                         <button type="button" class="inv-action-btn view" title="View" data-id="{{ $record->id }}"><i class="fas fa-eye"></i></button>
                                         @if($isStoreRoom)
                                             <button type="button" class="inv-action-btn edit" title="Edit" data-id="{{ $record->id }}"><i class="fas fa-edit"></i></button>
@@ -908,6 +900,7 @@
                     <option value="low">Low stock only</option>
                     <option value="in_stock">In stock</option>
                     <option value="out">Out of stock</option>
+                    <option value="above_max">Above max</option>
                 </select>
                 @unless($isDepartmentSupervisor)
                 <label class="inv-filter-label">Location:</label>
@@ -926,31 +919,36 @@
                             <th>Item Code</th>
                             <th>Description</th>
                             <th>Quantity</th>
-                            <th>Status</th>
                             <th>Brand</th>
                             <th>Location</th>
                             <th>Date Arrived</th>
                             <th>Expiration Date</th>
                             <th>Notes</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($industrialSuppliesRecords as $record)
-                            @php $qty = (int) $record->quantity; $stockStatus = $qty <= 0 ? 'OUT OF STOCK' : 'In Stock'; $badgeClass = $qty <= 0 ? 'out' : 'in-stock'; $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock; $rowLocation = $record->location ?? '—'; @endphp
-                            <tr data-id="{{ $record->id }}" data-type="industrial-supplies" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}">
+                            @php $qty = (int) $record->quantity; $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock; $isAboveMax = $record->max_stock !== null && $qty > (int) $record->max_stock; $rowLocation = $record->location ?? '—'; $recActive = (bool) ($record->is_active ?? true); @endphp
+                            <tr data-id="{{ $record->id }}" data-type="industrial-supplies" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-above-max="{{ $isAboveMax ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}" data-is-active="{{ $recActive ? '1' : '0' }}">
                                 <td>{{ $record->id }}</td>
                                 <td>{{ $record->item_name }}</td>
                                 <td class="qty-cell"><span class="qty-value">{{ $record->quantity }}</span></td>
-                                <td><span class="inv-badge {{ $badgeClass }}">{{ $stockStatus }}</span></td>
                                 <td>@if($record->brand)<span class="inv-badge brand">{{ $record->brand }}</span>@else—@endif</td>
                                 <td>{{ $record->location ?? '—' }}</td>
-                                <td>{{ $record->date_arrived?->format('M d, Y') ?? '—' }}</td>
-                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('M d, Y') ?? '—' }}</span></td>
+                                <td>{{ $record->date_arrived?->format('F d,Y') ?? '—' }}</td>
+                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('F d,Y') ?? '—' }}</span></td>
                                 <td>{{ $record->notes ?? '' }}</td>
+                                <td class="inv-status-cell inv-status-center">
+                                    <span class="inv-badge inv-status-badge {{ $recActive ? 'inv-status-active' : 'inv-status-inactive' }}" aria-label="Status">{{ $recActive ? 'Active' : 'Inactive' }}</span>
+                                </td>
                                 <td>
                                     <div class="inv-actions">
-                                        <a href="{{ route('inventory.barcode', ['item_code' => $record->id, 'item_description' => $record->item_name]) }}" target="_blank" rel="noopener noreferrer" class="inv-action-btn barcode" title="Generate barcode"><i class="fas fa-barcode"></i></a>
+                                        @if($isStoreRoom)
+                                            <button type="button" class="inv-action-btn barcode" title="QR code" data-item-code="{{ $record->id }}" data-item-description="{{ $record->item_name }}" data-item-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}"><i class="fas fa-qrcode"></i></button>
+                                            <button type="button" class="inv-action-btn toggle-status" title="{{ $recActive ? 'Set Inactive' : 'Set Active' }}" data-id="{{ $record->id }}" data-category-type="industrial-supplies" data-is-active="{{ $recActive ? '1' : '0' }}" aria-label="{{ $recActive ? 'Set Inactive' : 'Set Active' }}"><i class="fas fa-{{ $recActive ? 'toggle-on' : 'toggle-off' }}"></i></button>
+                                        @endif
                                         <button type="button" class="inv-action-btn view" title="View" data-id="{{ $record->id }}"><i class="fas fa-eye"></i></button>
                                         @if($isStoreRoom)
                                             <button type="button" class="inv-action-btn edit" title="Edit" data-id="{{ $record->id }}"><i class="fas fa-edit"></i></button>
@@ -988,6 +986,7 @@
                     <option value="low">Low stock only</option>
                     <option value="in_stock">In stock</option>
                     <option value="out">Out of stock</option>
+                    <option value="above_max">Above max</option>
                 </select>
                 @unless($isDepartmentSupervisor)
                 <label class="inv-filter-label">Location:</label>
@@ -1006,31 +1005,36 @@
                             <th>Item Code</th>
                             <th>Description</th>
                             <th>Quantity</th>
-                            <th>Status</th>
                             <th>Brand</th>
                             <th>Location</th>
                             <th>Date Arrived</th>
                             <th>Expiration Date</th>
                             <th>Notes</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($productionSuppliesRecords as $record)
-                            @php $qty = (int) $record->quantity; $stockStatus = $qty <= 0 ? 'OUT OF STOCK' : 'In Stock'; $badgeClass = $qty <= 0 ? 'out' : 'in-stock'; $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock; $rowLocation = $record->location ?? '—'; @endphp
-                            <tr data-id="{{ $record->id }}" data-type="production-supplies" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}">
+                            @php $qty = (int) $record->quantity; $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock; $isAboveMax = $record->max_stock !== null && $qty > (int) $record->max_stock; $rowLocation = $record->location ?? '—'; $recActive = (bool) ($record->is_active ?? true); @endphp
+                            <tr data-id="{{ $record->id }}" data-type="production-supplies" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-above-max="{{ $isAboveMax ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}" data-is-active="{{ $recActive ? '1' : '0' }}">
                                 <td>{{ $record->id }}</td>
                                 <td>{{ $record->item_name }}</td>
                                 <td class="qty-cell"><span class="qty-value">{{ $record->quantity }}</span></td>
-                                <td><span class="inv-badge {{ $badgeClass }}">{{ $stockStatus }}</span></td>
                                 <td>@if($record->brand)<span class="inv-badge brand">{{ $record->brand }}</span>@else—@endif</td>
                                 <td>{{ $record->location ?? '—' }}</td>
-                                <td>{{ $record->date_arrived?->format('M d, Y') ?? '—' }}</td>
-                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('M d, Y') ?? '—' }}</span></td>
+                                <td>{{ $record->date_arrived?->format('F d,Y') ?? '—' }}</td>
+                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('F d,Y') ?? '—' }}</span></td>
                                 <td>{{ $record->notes ?? '' }}</td>
+                                <td class="inv-status-cell inv-status-center">
+                                    <span class="inv-badge inv-status-badge {{ $recActive ? 'inv-status-active' : 'inv-status-inactive' }}" aria-label="Status">{{ $recActive ? 'Active' : 'Inactive' }}</span>
+                                </td>
                                 <td>
                                     <div class="inv-actions">
-                                        <a href="{{ route('inventory.barcode', ['item_code' => $record->id, 'item_description' => $record->item_name]) }}" target="_blank" rel="noopener noreferrer" class="inv-action-btn barcode" title="Generate barcode"><i class="fas fa-barcode"></i></a>
+                                        @if($isStoreRoom)
+                                            <button type="button" class="inv-action-btn barcode" title="QR code" data-item-code="{{ $record->id }}" data-item-description="{{ $record->item_name }}" data-item-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}"><i class="fas fa-qrcode"></i></button>
+                                            <button type="button" class="inv-action-btn toggle-status" title="{{ $recActive ? 'Set Inactive' : 'Set Active' }}" data-id="{{ $record->id }}" data-category-type="production-supplies" data-is-active="{{ $recActive ? '1' : '0' }}" aria-label="{{ $recActive ? 'Set Inactive' : 'Set Active' }}"><i class="fas fa-{{ $recActive ? 'toggle-on' : 'toggle-off' }}"></i></button>
+                                        @endif
                                         <button type="button" class="inv-action-btn view" title="View" data-id="{{ $record->id }}"><i class="fas fa-eye"></i></button>
                                         @if($isStoreRoom)
                                             <button type="button" class="inv-action-btn edit" title="Edit" data-id="{{ $record->id }}"><i class="fas fa-edit"></i></button>
@@ -1068,6 +1072,7 @@
                     <option value="low">Low stock only</option>
                     <option value="in_stock">In stock</option>
                     <option value="out">Out of stock</option>
+                    <option value="above_max">Above max</option>
                 </select>
                 @unless($isDepartmentSupervisor)
                 <label class="inv-filter-label">Location:</label>
@@ -1086,31 +1091,36 @@
                             <th>Item Code</th>
                             <th>Description</th>
                             <th>Quantity</th>
-                            <th>Status</th>
                             <th>Brand</th>
                             <th>Location</th>
                             <th>Date Arrived</th>
                             <th>Expiration Date</th>
                             <th>Notes</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($sanitationRecords as $record)
-                            @php $qty = (int) $record->quantity; $stockStatus = $qty <= 0 ? 'OUT OF STOCK' : 'In Stock'; $badgeClass = $qty <= 0 ? 'out' : 'in-stock'; $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock; $rowLocation = $record->location ?? '—'; @endphp
-                            <tr data-id="{{ $record->id }}" data-type="sanitation" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}">
+                            @php $qty = (int) $record->quantity; $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock; $isAboveMax = $record->max_stock !== null && $qty > (int) $record->max_stock; $rowLocation = $record->location ?? '—'; $recActive = (bool) ($record->is_active ?? true); @endphp
+                            <tr data-id="{{ $record->id }}" data-type="sanitation" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-above-max="{{ $isAboveMax ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}" data-is-active="{{ $recActive ? '1' : '0' }}">
                                 <td>{{ $record->id }}</td>
                                 <td>{{ $record->item_name }}</td>
                                 <td class="qty-cell"><span class="qty-value">{{ $record->quantity }}</span></td>
-                                <td><span class="inv-badge {{ $badgeClass }}">{{ $stockStatus }}</span></td>
                                 <td>@if($record->brand)<span class="inv-badge brand">{{ $record->brand }}</span>@else—@endif</td>
                                 <td>{{ $record->location ?? '—' }}</td>
-                                <td>{{ $record->date_arrived?->format('M d, Y') ?? '—' }}</td>
-                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('M d, Y') ?? '—' }}</span></td>
+                                <td>{{ $record->date_arrived?->format('F d,Y') ?? '—' }}</td>
+                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('F d,Y') ?? '—' }}</span></td>
                                 <td>{{ $record->notes ?? '' }}</td>
+                                <td class="inv-status-cell inv-status-center">
+                                    <span class="inv-badge inv-status-badge {{ $recActive ? 'inv-status-active' : 'inv-status-inactive' }}" aria-label="Status">{{ $recActive ? 'Active' : 'Inactive' }}</span>
+                                </td>
                                 <td>
                                     <div class="inv-actions">
-                                        <a href="{{ route('inventory.barcode', ['item_code' => $record->id, 'item_description' => $record->item_name]) }}" target="_blank" rel="noopener noreferrer" class="inv-action-btn barcode" title="Generate barcode"><i class="fas fa-barcode"></i></a>
+                                        @if($isStoreRoom)
+                                            <button type="button" class="inv-action-btn barcode" title="QR code" data-item-code="{{ $record->id }}" data-item-description="{{ $record->item_name }}" data-item-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}"><i class="fas fa-qrcode"></i></button>
+                                            <button type="button" class="inv-action-btn toggle-status" title="{{ $recActive ? 'Set Inactive' : 'Set Active' }}" data-id="{{ $record->id }}" data-category-type="sanitation" data-is-active="{{ $recActive ? '1' : '0' }}" aria-label="{{ $recActive ? 'Set Inactive' : 'Set Active' }}"><i class="fas fa-{{ $recActive ? 'toggle-on' : 'toggle-off' }}"></i></button>
+                                        @endif
                                         <button type="button" class="inv-action-btn view" title="View" data-id="{{ $record->id }}"><i class="fas fa-eye"></i></button>
                                         @if($isStoreRoom)
                                             <button type="button" class="inv-action-btn edit" title="Edit" data-id="{{ $record->id }}"><i class="fas fa-edit"></i></button>
@@ -1148,6 +1158,7 @@
                     <option value="low">Low stock only</option>
                     <option value="in_stock">In stock</option>
                     <option value="out">Out of stock</option>
+                    <option value="above_max">Above max</option>
                 </select>
                 @unless($isDepartmentSupervisor)
                 <label class="inv-filter-label">Location:</label>
@@ -1166,31 +1177,36 @@
                             <th>Item Code</th>
                             <th>Description</th>
                             <th>Quantity</th>
-                            <th>Status</th>
                             <th>Brand</th>
                             <th>Location</th>
                             <th>Date Arrived</th>
                             <th>Expiration Date</th>
                             <th>Notes</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($toolsRecords as $record)
-                            @php $qty = (int) $record->quantity; $stockStatus = $qty <= 0 ? 'OUT OF STOCK' : 'In Stock'; $badgeClass = $qty <= 0 ? 'out' : 'in-stock'; $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock; $rowLocation = $record->location ?? '—'; @endphp
-                            <tr data-id="{{ $record->id }}" data-type="tools" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}">
+                            @php $qty = (int) $record->quantity; $isLowStock = isset($record->min_stock) && $record->quantity <= $record->min_stock; $isAboveMax = $record->max_stock !== null && $qty > (int) $record->max_stock; $rowLocation = $record->location ?? '—'; $recActive = (bool) ($record->is_active ?? true); @endphp
+                            <tr data-id="{{ $record->id }}" data-type="tools" data-min-stock="{{ $record->min_stock ?? '' }}" data-max-stock="{{ $record->max_stock ?? '' }}" data-updated="{{ $record->updated_at?->format('M d, Y H:i') ?? 'N/A' }}" data-low-stock="{{ $isLowStock ? '1' : '0' }}" data-out-of-stock="{{ $record->quantity <= 0 ? '1' : '0' }}" data-above-max="{{ $isAboveMax ? '1' : '0' }}" data-brand="{{ $record->brand ?? '' }}" data-location="{{ $rowLocation }}" data-equipment-status="{{ $record->status ?? '' }}" data-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}" data-is-active="{{ $recActive ? '1' : '0' }}">
                                 <td>{{ $record->id }}</td>
                                 <td>{{ $record->item_name }}</td>
                                 <td class="qty-cell"><span class="qty-value">{{ $record->quantity }}</span></td>
-                                <td><span class="inv-badge {{ $badgeClass }}">{{ $stockStatus }}</span></td>
                                 <td>@if($record->brand)<span class="inv-badge brand">{{ $record->brand }}</span>@else—@endif</td>
                                 <td>{{ $record->location ?? '—' }}</td>
-                                <td>{{ $record->date_arrived?->format('M d, Y') ?? '—' }}</td>
-                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('M d, Y') ?? '—' }}</span></td>
+                                <td>{{ $record->date_arrived?->format('F d,Y') ?? '—' }}</td>
+                                <td><span class="inv-expiration-date">{{ $record->expiration_date?->format('F d,Y') ?? '—' }}</span></td>
                                 <td>{{ $record->notes ?? '' }}</td>
+                                <td class="inv-status-cell inv-status-center">
+                                    <span class="inv-badge inv-status-badge {{ $recActive ? 'inv-status-active' : 'inv-status-inactive' }}" aria-label="Status">{{ $recActive ? 'Active' : 'Inactive' }}</span>
+                                </td>
                                 <td>
                                     <div class="inv-actions">
-                                        <a href="{{ route('inventory.barcode', ['item_code' => $record->id, 'item_description' => $record->item_name]) }}" target="_blank" rel="noopener noreferrer" class="inv-action-btn barcode" title="Generate barcode"><i class="fas fa-barcode"></i></a>
+                                        @if($isStoreRoom)
+                                            <button type="button" class="inv-action-btn barcode" title="QR code" data-item-code="{{ $record->id }}" data-item-description="{{ $record->item_name }}" data-item-image="{{ $record->image_path ? asset('storage/'.$record->image_path) : '' }}"><i class="fas fa-qrcode"></i></button>
+                                            <button type="button" class="inv-action-btn toggle-status" title="{{ $recActive ? 'Set Inactive' : 'Set Active' }}" data-id="{{ $record->id }}" data-category-type="tools" data-is-active="{{ $recActive ? '1' : '0' }}" aria-label="{{ $recActive ? 'Set Inactive' : 'Set Active' }}"><i class="fas fa-{{ $recActive ? 'toggle-on' : 'toggle-off' }}"></i></button>
+                                        @endif
                                         <button type="button" class="inv-action-btn view" title="View" data-id="{{ $record->id }}"><i class="fas fa-eye"></i></button>
                                         @if($isStoreRoom)
                                             <button type="button" class="inv-action-btn edit" title="Edit" data-id="{{ $record->id }}"><i class="fas fa-edit"></i></button>
@@ -1215,52 +1231,10 @@
             </div>
         </div>
 
-        <div class="inv-tab-pane {{ $activeTab === 'adjustment-history' ? 'active' : '' }}" id="adjustment-history">
-            <p style="margin-bottom: 16px; color: #6b7280;">Records of quantity increases and decreases from Add stock / Withdraw stock.</p>
-            <div class="table-responsive">
-                <table class="inv-table" id="adjustment-history-table">
-                    <thead>
-                        <tr>
-                            <th>Date &amp; Time</th>
-                            <th>Type</th>
-                            <th>Item Code</th>
-                            <th>Description</th>
-                            <th>Qty Change</th>
-                            <th>Action</th>
-                            <th>Before</th>
-                            <th>After</th>
-                            <th>Department Requested</th>
-                            <th>Check by</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($adjustmentRecords as $adj)
-                            @php
-                                $ch = (int) $adj->change_amount;
-                                $isAdd = $ch > 0;
-                                $label = $isAdd ? 'Add to Stock' : 'Withdraw';
-                                $styleClass = $isAdd ? 'in-stock' : 'out';
-                            @endphp
-                            <tr>
-                                <td>{{ $adj->adjusted_at?->format('M d, Y H:i') ?? 'N/A' }}</td>
-                                <td>{{ $adj->type_label ?? ucfirst(str_replace('_', ' ', $adj->inventory_type ?? '')) }}</td>
-                                <td>{{ $adj->item_id }}</td>
-                                <td>{{ $adj->item_name ?? '' }}</td>
-                                <td>{{ abs($ch) }}</td>
-                                <td><span class="inv-badge {{ $styleClass }}">{{ $label }}</span></td>
-                                <td>{{ $adj->quantity_before }}</td>
-                                <td>{{ $adj->quantity_after }}</td>
-                                <td>{{ $adj->department_requested ?? '—' }}</td>
-                                <td>{{ $adj->adjusted_by ?? 'N/A' }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="10" style="text-align: center; padding: 24px;">No adjustment records yet.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+        
+                </main>
             </div>
         </div>
-    </main>
     </div>
 
     {{-- Out of stock notification (shown when an item just reached 0 quantity) --}}
@@ -1379,6 +1353,31 @@
             <div class="inv-form-group"><label>Updated</label><div class="inv-view-field" id="view-te-updated"></div></div>
             <div class="inv-modal-buttons">
                 <button type="button" class="inv-btn inv-btn-exit" data-close="view-technical-equipments-modal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    {{-- QR code modal --}}
+    <div class="inv-modal" id="qr-code-modal" tabindex="-1" role="dialog" aria-labelledby="qr-code-modal-title" aria-modal="true">
+        <div class="inv-modal-content">
+            <div class="inv-modal-header">
+                <img src="{{ asset('images/franklin-baker-form-logo.png') }}" alt="Franklin Baker" class="inv-modal-logo">
+                <h3>Store Room</h3>
+                <h4 id="qr-code-modal-title">QR code</h4>
+            </div>
+            <div class="inv-form-group" id="qr-modal-image-wrap" style="display:none; text-align:center; margin-bottom: 12px;">
+                <img id="qr-modal-item-image" src="" alt="Item image" class="inv-item-image">
+            </div>
+            <div class="inv-form-group"><label>Item Code</label><div class="inv-view-field" id="qr-modal-item-code"></div></div>
+            <div class="inv-form-group"><label>Description</label><div class="inv-view-field" id="qr-modal-item-description"></div></div>
+            <div class="inv-form-group" style="text-align:center;">
+                <label style="display:block; margin-bottom:8px;">Scan this code</label>
+                <div id="qr-modal-svg-wrap" style="display:flex; justify-content:center; align-items:center; min-height:120px;">
+                    <span id="qr-modal-loading" style="color:#6b7280;">Loading…</span>
+                </div>
+            </div>
+            <div class="inv-modal-buttons">
+                <button type="button" class="inv-btn inv-btn-exit" data-close="qr-code-modal">Close</button>
             </div>
         </div>
     </div>
@@ -1620,6 +1619,21 @@
         </div>
     </div>
 
+    {{-- Toggle status confirmation --}}
+    <div class="inv-modal" id="toggle-status-confirmation-modal">
+        <div class="inv-modal-content">
+            <div class="inv-modal-header">
+                <img src="{{ asset('images/franklin-baker-form-logo.png') }}" alt="Franklin Baker" class="inv-modal-logo">
+                <h3>Confirm Status Change</h3>
+                <p id="toggle-status-message" style="color:#374151; margin-top:8px;"></p>
+            </div>
+            <div class="inv-modal-buttons">
+                <button type="button" class="inv-btn" id="toggle-status-confirm-btn" style="background: var(--inv-primary);">Confirm</button>
+                <button type="button" class="inv-btn inv-btn-exit" data-close="toggle-status-confirmation-modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+
     @php
         $equipmentRoutes = [
             'electrical' => [
@@ -1674,8 +1688,18 @@
     <script src="https://cdn.datatables.net/2.3.7/js/dataTables.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const openModal = (id) => document.getElementById(id)?.classList.add('active');
-            const closeModal = (id) => document.getElementById(id)?.classList.remove('active');
+            const openModal = (id) => {
+                document.getElementById(id)?.classList.add('active');
+                if (id === 'qr-code-modal') {
+                    document.body.classList.add('inv-qr-print-ready');
+                }
+            };
+            const closeModal = (id) => {
+                document.getElementById(id)?.classList.remove('active');
+                if (id === 'qr-code-modal') {
+                    document.body.classList.remove('inv-qr-print-ready');
+                }
+            };
 
             var flashAlert = document.getElementById('inv-flash-alert');
             if (flashAlert) {
@@ -1692,6 +1716,49 @@
                 if (!btn) return;
                 var target = btn.getAttribute('data-close');
                 if (target) closeModal(target);
+            });
+            // Toggle status confirmation: on Confirm, run the toggle request
+            document.getElementById('toggle-status-confirm-btn')?.addEventListener('click', function() {
+                var pending = window._invTogglePending;
+                if (!pending) return;
+                window._invTogglePending = null;
+                closeModal('toggle-status-confirmation-modal');
+                var row = pending.row;
+                var fd = new FormData();
+                fd.append('_token', csrfToken);
+                fd.append('id', pending.id);
+                fd.append('category_type', pending.categoryType);
+                fetch(toggleStatusUrl, { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+                    .then(function(r) { return r.json().then(function(data) { return { ok: r.ok, data: data }; }); })
+                    .then(function(result) {
+                        if (result.ok && result.data.success) {
+                            var isActive = result.data.is_active;
+                            row.setAttribute('data-is-active', isActive ? '1' : '0');
+                            var statusCell = row.querySelector('td.inv-status-cell');
+                            if (statusCell) {
+                                var badge = statusCell.querySelector('.inv-status-badge');
+                                if (badge) {
+                                    badge.textContent = isActive ? 'Active' : 'Inactive';
+                                    badge.classList.remove('inv-status-active', 'inv-status-inactive');
+                                    badge.classList.add(isActive ? 'inv-status-active' : 'inv-status-inactive');
+                                }
+                            }
+                            var btn = row.querySelector('.toggle-status');
+                            if (btn) {
+                                btn.setAttribute('data-is-active', isActive ? '1' : '0');
+                                btn.setAttribute('title', isActive ? 'Set Inactive' : 'Set Active');
+                                btn.setAttribute('aria-label', isActive ? 'Set Inactive' : 'Set Active');
+                                var icon = btn.querySelector('i');
+                                if (icon) icon.className = 'fas fa-' + (isActive ? 'toggle-on' : 'toggle-off');
+                            }
+                            if (typeof showInvAjaxMessage === 'function') {
+                                showInvAjaxMessage(isActive ? 'Item set to Active.' : 'Item set to Inactive.', 'success');
+                            }
+                        } else {
+                            alert(result.data && result.data.message ? result.data.message : 'Failed to update status.');
+                        }
+                    })
+                    .catch(function() { alert('Failed to update status.'); });
             });
             // legacy per-element binding (optional, harmless)
             document.querySelectorAll('[data-close]').forEach(btn => {
@@ -1840,11 +1907,11 @@
                 } catch (err) { return ''; }
             }
 
-            var dtInventory = null, dtMechanical = null, dtOffice = null, dtChemical = null, dtElectrical = null, dtSafety = null, dtCleaning = null, dtPowerPlant = null, dtIndustrialSupplies = null, dtProductionSupplies = null, dtSanitation = null, dtTools = null, dtAdjust = null;
+            var dtInventory = null, dtMechanical = null, dtOffice = null, dtChemical = null, dtElectrical = null, dtSafety = null, dtCleaning = null, dtPowerPlant = null, dtIndustrialSupplies = null, dtProductionSupplies = null, dtSanitation = null, dtTools = null;
             var dtOptions = {
                 pageLength: 10,
                 lengthMenu: [[10, 25, 50, -1], [10, 25, 50, 'All']],
-                order: [[0, 'asc']],
+                order: [],
                 language: {
                     search: 'Search:',
                     lengthMenu: 'Show _MENU_ entries',
@@ -1854,13 +1921,19 @@
                     emptyTable: 'No records found.',
                     zeroRecords: 'No matching records found',
                     paginate: { first: 'First', last: 'Last', next: 'Next', previous: 'Previous' }
+                },
+                createdRow: function(row, data, dataIndex) {
+                    var $row = $(row);
+                    if ($row.attr('data-low-stock') === '1') {
+                        $row.addClass('inv-row-low-stock');
+                    }
                 }
             };
 
             var invFilterState = {};
             var invFilterTableIds = ['inventory-table', 'mechanical-table', 'office-supplies-table', 'electrical-table', 'chemical-table', 'safety-table', 'cleaning-table', 'power-plant-table', 'industrial-supplies-table', 'production-supplies-table', 'sanitation-table', 'tools-table'];
             invFilterTableIds.forEach(function(tableId) {
-                invFilterState[tableId] = { stock: 'all', location: '', category: '' };
+                invFilterState[tableId] = { stock: 'all', location: '', category: '', status: 'all' };
             });
 
             // Extract filters from URL query parameters
@@ -1876,11 +1949,13 @@
             var categoryFromUrl = getQueryParam('category');
             var stockFromUrl = getQueryParam('stock') || 'all';
             var locationFromUrl = getQueryParam('location') || '';
-            if (categoryFromUrl || stockFromUrl !== 'all' || locationFromUrl) {
+            var statusFromUrl = getQueryParam('status') || 'all';
+            if (categoryFromUrl || stockFromUrl !== 'all' || locationFromUrl || statusFromUrl !== 'all') {
                 invFilterTableIds.forEach(function(tableId) {
                     if (categoryFromUrl) invFilterState[tableId].category = categoryFromUrl;
                     invFilterState[tableId].stock = stockFromUrl;
                     invFilterState[tableId].location = locationFromUrl;
+                    invFilterState[tableId].status = statusFromUrl;
                 });
             }
 
@@ -1898,6 +1973,11 @@
                 } else {
                     params.delete('stock');
                 }
+                if (state.status && state.status !== 'all') {
+                    params.set('status', state.status);
+                } else {
+                    params.delete('status');
+                }
                 if (state.location) {
                     params.set('location', state.location);
                 } else {
@@ -1912,6 +1992,7 @@
                 var stockEl = document.getElementById('filter-stock-' + tableId);
                 var locationEl = document.getElementById('filter-location-' + tableId);
                 var categoryEl = document.getElementById('filter-category-' + tableId);
+                var statusEl = document.getElementById('filter-status-' + tableId);
                 if (stockEl) invFilterState[tableId].stock = stockEl.value;
                 if (locationEl) invFilterState[tableId].location = locationEl.value;
                 if (categoryEl) {
@@ -1922,8 +2003,10 @@
                         invFilterState[tableId].category = categoryFromUrl;
                     }
                 }
+                if (statusEl) invFilterState[tableId].status = statusEl.value || 'all';
                 if (stockEl) stockEl.value = invFilterState[tableId].stock;
                 if (locationEl) locationEl.value = invFilterState[tableId].location;
+                if (statusEl) statusEl.value = invFilterState[tableId].status;
             });
             $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
                 var tableId = settings.nTable?.id;
@@ -1936,9 +2019,16 @@
                 var outOfStock = row.attr('data-out-of-stock');
                 var location = row.attr('data-location') || '';
                 var category = row.attr('data-category') || '';
-                if (state.stock === 'low' && lowStock !== '1') return false;
-                if (state.stock === 'in_stock' && (lowStock === '1' || outOfStock === '1')) return false;
-                if (state.stock === 'out' && outOfStock !== '1') return false;
+                var isActive = row.attr('data-is-active') || '1';
+                var aboveMax = row.attr('data-above-max');
+                var needsPr = (outOfStock === '1' || lowStock === '1');
+                var isNormal = (!needsPr && aboveMax !== '1');
+
+                if (state.stock === 'need_pr' && !needsPr) return false;
+                if (state.stock === 'normal' && !isNormal) return false;
+                if (state.stock === 'above_max' && aboveMax !== '1') return false;
+                if (state.status === 'active' && isActive !== '1') return false;
+                if (state.status === 'inactive' && isActive !== '0') return false;
                 if (state.location && location !== state.location) return false;
                 if (state.category && category !== state.category) return false;
                 return true;
@@ -1978,7 +2068,6 @@
             dtProductionSupplies = initDataTable('production-supplies-table');
             dtSanitation = initDataTable('sanitation-table');
             dtTools = initDataTable('tools-table');
-            dtAdjust = initDataTable('adjustment-history-table');
 
             // Now apply initial filter state and draw tables
             function applyInvFilters(tableId) {
@@ -1997,11 +2086,13 @@
                 var stockEl = document.getElementById('filter-stock-' + tableId);
                 var locationEl = document.getElementById('filter-location-' + tableId);
                 var categoryEl = document.getElementById('filter-category-' + tableId);
+                var statusEl = document.getElementById('filter-status-' + tableId);
                 function updateState() {
                     invFilterState[tableId] = {
                         stock: stockEl ? stockEl.value : 'all',
                         location: locationEl ? locationEl.value : '',
-                        category: categoryEl ? categoryEl.value : ''
+                        category: categoryEl ? categoryEl.value : '',
+                        status: statusEl ? statusEl.value : 'all'
                     };
                     updateUrlFromFilters(tableId);
                     applyInvFilters(tableId);
@@ -2009,6 +2100,7 @@
                 if (stockEl) stockEl.addEventListener('change', updateState);
                 if (locationEl) locationEl.addEventListener('change', updateState);
                 if (categoryEl) categoryEl.addEventListener('change', updateState);
+                if (statusEl) statusEl.addEventListener('change', updateState);
             });
 
 
@@ -2017,7 +2109,64 @@
                 if (dt) try { dt.columns().adjust(); } catch (err) {}
             }
 
+            var barcodeUrlBase = @json(route('inventory.barcode'));
+            var toggleStatusUrl = @json(route('inventory.toggle-status'));
+            var csrfToken = document.querySelector('input[name="_token"]') && document.querySelector('input[name="_token"]').value;
             document.querySelector('.inv-content').addEventListener('click', function(e) {
+                var toggleStatusBtn = e.target.closest('.inv-action-btn.toggle-status');
+                if (toggleStatusBtn && toggleStatusBtn.tagName === 'BUTTON') {
+                    e.preventDefault();
+                    var id = toggleStatusBtn.getAttribute('data-id');
+                    var categoryType = toggleStatusBtn.getAttribute('data-category-type');
+                    var row = toggleStatusBtn.closest('tr');
+                    if (!id || !categoryType || !row) return;
+                    var newActive = toggleStatusBtn.getAttribute('data-is-active') === '1' ? false : true;
+                    var itemName = (row.querySelectorAll('td')[1] && row.querySelectorAll('td')[1].textContent) ? row.querySelectorAll('td')[1].textContent.trim() : id;
+                    var statusWord = newActive ? 'Active' : 'Inactive';
+                    var msgEl = document.getElementById('toggle-status-message');
+                    if (msgEl) msgEl.innerHTML = 'Are you sure you want to set <strong>' + itemName.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</strong> (Item Code: ' + id.replace(/</g, '&lt;') + ') to <strong>' + statusWord + '</strong>?';
+                    window._invTogglePending = { id: id, categoryType: categoryType, row: row, newActive: newActive };
+                    openModal('toggle-status-confirmation-modal');
+                    return;
+                }
+                var barcodeBtn = e.target.closest('.inv-action-btn.barcode');
+                if (barcodeBtn && barcodeBtn.tagName === 'BUTTON') {
+                    e.preventDefault();
+                    var itemCode = barcodeBtn.getAttribute('data-item-code') || '';
+                    var itemDesc = barcodeBtn.getAttribute('data-item-description') || '';
+                    var itemImage = barcodeBtn.getAttribute('data-item-image') || '';
+                    document.getElementById('qr-modal-item-code').textContent = itemCode;
+                    document.getElementById('qr-modal-item-description').textContent = itemDesc || '—';
+                    var qrWrap = document.getElementById('qr-modal-svg-wrap');
+                    var qrImgWrap = document.getElementById('qr-modal-image-wrap');
+                    var qrImg = document.getElementById('qr-modal-item-image');
+                    qrWrap.innerHTML = '<span id="qr-modal-loading" style="color:#6b7280;">Loading…</span>';
+                    if (itemImage) {
+                        qrImg.src = itemImage;
+                        qrImgWrap.style.display = 'block';
+                    } else {
+                        qrImg.src = '';
+                        qrImgWrap.style.display = 'none';
+                    }
+                    openModal('qr-code-modal');
+                    var params = new URLSearchParams({ item_code: itemCode, item_description: itemDesc });
+                    fetch(barcodeUrlBase + '?' + params.toString(), { credentials: 'same-origin', headers: { 'Accept': 'image/svg+xml, text/plain, */*' } })
+                        .then(function(r) { return r.ok ? r.text() : Promise.reject(new Error('QR failed')); })
+                        .then(function(svg) {
+                            qrWrap.innerHTML = svg;
+                            var svgEl = qrWrap.querySelector('svg');
+                            if (svgEl) {
+                                svgEl.setAttribute('width', '280');
+                                svgEl.setAttribute('height', '280');
+                                svgEl.style.maxWidth = '100%';
+                                svgEl.style.height = 'auto';
+                            }
+                        })
+                        .catch(function() {
+                            qrWrap.innerHTML = '<span style="color:#b91c1c;">Could not load QR code.</span>';
+                        });
+                    return;
+                }
                 var viewBtn = e.target.closest('.inv-action-btn.view');
                 var editBtn = e.target.closest('.inv-action-btn.edit');
                 var deleteBtn = e.target.closest('.inv-action-btn.delete');
@@ -2026,6 +2175,8 @@
                 if (!row) return;
                 var type = row.getAttribute('data-type');
                 var cells = row.querySelectorAll('td');
+                var pane = (viewBtn || editBtn || deleteBtn || requestBtn) ? (viewBtn || editBtn || deleteBtn || requestBtn).closest('.inv-tab-pane') : null;
+                var paneId = pane ? pane.id : '';
                 if (requestBtn) {
                     var id = row.getAttribute('data-id');
                     var name = cells[1].textContent;
@@ -2065,16 +2216,21 @@
                     var imageUrl = row.getAttribute('data-image') || '';
                     var minMaxDisplay = function(v) { return (v === '' || v === null || v === undefined) ? '—' : v; };
                     if (type === 'mechanical') {
+                        var isOverviewViewMec = paneId === 'inventory';
                         document.getElementById('view-mec-id').textContent = cells[0].textContent;
                         document.getElementById('view-mec-name').textContent = cells[1].textContent;
-                        document.getElementById('view-mec-qty').textContent = cells[2].textContent.trim();
+                        document.getElementById('view-mec-qty').textContent = isOverviewViewMec ? (row.getAttribute('data-quantity') || (cells[3].textContent.trim())) : cells[2].textContent.trim();
                         document.getElementById('view-mec-min-stock').textContent = minMaxDisplay(minStock);
                         document.getElementById('view-mec-max-stock').textContent = minMaxDisplay(maxStock);
                         document.getElementById('view-mec-brand').textContent = row.getAttribute('data-brand') || '—';
-                        document.getElementById('view-mec-location').textContent = cells[5].textContent.trim() || '—';
-                        document.getElementById('view-mec-date-arrived').textContent = cells[6].textContent.trim() || '—';
-                        document.getElementById('view-mec-expiration').textContent = cells[7].textContent.trim() || '—';
-                        document.getElementById('view-mec-notes').textContent = cells[8].textContent || '—';
+                        var mecLocView = isOverviewViewMec ? (row.getAttribute('data-location') || '') : (cells[4].textContent.trim() || '');
+                        var mecArrivedView = isOverviewViewMec ? (row.getAttribute('data-date-arrived') || '—') : (cells[5].textContent.trim() || '—');
+                        var mecExpView = isOverviewViewMec ? (row.getAttribute('data-expiration') || '—') : (cells[6].textContent.trim() || '—');
+                        var mecNotesView = isOverviewViewMec ? (row.getAttribute('data-notes') || '—') : (cells[7].textContent || '—');
+                        document.getElementById('view-mec-location').textContent = mecLocView || '—';
+                        document.getElementById('view-mec-date-arrived').textContent = mecArrivedView;
+                        document.getElementById('view-mec-expiration').textContent = mecExpView;
+                        document.getElementById('view-mec-notes').textContent = mecNotesView;
                         document.getElementById('view-mec-updated').textContent = updatedText;
                         var mecImg = document.getElementById('view-mec-image');
                         var mecWrap = document.getElementById('view-mec-image-wrap');
@@ -2089,16 +2245,21 @@
                         }
                         openModal('view-mechanical-modal');
                     } else if (type === 'office-supplies') {
+                        var isOverviewViewOs = paneId === 'inventory';
                         document.getElementById('view-os-id').textContent = cells[0].textContent;
                         document.getElementById('view-os-name').textContent = cells[1].textContent;
-                        document.getElementById('view-os-qty').textContent = cells[2].textContent.trim();
+                        document.getElementById('view-os-qty').textContent = isOverviewViewOs ? (row.getAttribute('data-quantity') || (cells[3].textContent.trim())) : cells[2].textContent.trim();
                         document.getElementById('view-os-min-stock').textContent = minMaxDisplay(minStock);
                         document.getElementById('view-os-max-stock').textContent = minMaxDisplay(maxStock);
                         document.getElementById('view-os-brand').textContent = row.getAttribute('data-brand') || '—';
-                        document.getElementById('view-os-location').textContent = cells[5].textContent.trim() || '—';
-                        document.getElementById('view-os-date-arrived').textContent = cells[6].textContent.trim() || '—';
-                        document.getElementById('view-os-expiration').textContent = cells[7].textContent.trim() || '—';
-                        document.getElementById('view-os-notes').textContent = cells[8].textContent || '—';
+                        var osLocView = isOverviewViewOs ? (row.getAttribute('data-location') || '') : (cells[4].textContent.trim() || '');
+                        var osArrivedView = isOverviewViewOs ? (row.getAttribute('data-date-arrived') || '—') : (cells[5].textContent.trim() || '—');
+                        var osExpView = isOverviewViewOs ? (row.getAttribute('data-expiration') || '—') : (cells[6].textContent.trim() || '—');
+                        var osNotesView = isOverviewViewOs ? (row.getAttribute('data-notes') || '—') : (cells[7].textContent || '—');
+                        document.getElementById('view-os-location').textContent = osLocView || '—';
+                        document.getElementById('view-os-date-arrived').textContent = osArrivedView;
+                        document.getElementById('view-os-expiration').textContent = osExpView;
+                        document.getElementById('view-os-notes').textContent = osNotesView;
                         document.getElementById('view-os-updated').textContent = updatedText;
                         var osImg = document.getElementById('view-os-image');
                         var osWrap = document.getElementById('view-os-image-wrap');
@@ -2113,17 +2274,22 @@
                         }
                         openModal('view-office-supplies-modal');
                     } else if (EQUIPMENT_ROUTES[type]) {
+                        var isOverviewViewTe = paneId === 'inventory';
                         if (viewTeModalTitle) viewTeModalTitle.textContent = (EQUIPMENT_LABELS[type] || type) + ' Item Details';
                         document.getElementById('view-te-id').textContent = cells[0].textContent;
                         document.getElementById('view-te-name').textContent = cells[1].textContent;
-                        document.getElementById('view-te-qty').textContent = cells[2].textContent.trim();
+                        document.getElementById('view-te-qty').textContent = isOverviewViewTe ? (row.getAttribute('data-quantity') || (cells[3].textContent.trim())) : cells[2].textContent.trim();
                         document.getElementById('view-te-min-stock').textContent = minMaxDisplay(minStock);
                         document.getElementById('view-te-max-stock').textContent = minMaxDisplay(maxStock);
                         document.getElementById('view-te-brand').textContent = row.getAttribute('data-brand') || '—';
-                        document.getElementById('view-te-location').textContent = cells[5].textContent.trim() || '—';
-                        document.getElementById('view-te-date-arrived').textContent = cells[6].textContent.trim() || '—';
-                        document.getElementById('view-te-expiration').textContent = cells[7].textContent.trim() || '—';
-                        document.getElementById('view-te-notes').textContent = cells[8].textContent || '—';
+                        var teLocView = isOverviewViewTe ? (row.getAttribute('data-location') || '') : (cells[4].textContent.trim() || '');
+                        var teArrivedView = isOverviewViewTe ? (row.getAttribute('data-date-arrived') || '—') : (cells[5].textContent.trim() || '—');
+                        var teExpView = isOverviewViewTe ? (row.getAttribute('data-expiration') || '—') : (cells[6].textContent.trim() || '—');
+                        var teNotesView = isOverviewViewTe ? (row.getAttribute('data-notes') || '—') : (cells[7].textContent || '—');
+                        document.getElementById('view-te-location').textContent = teLocView || '—';
+                        document.getElementById('view-te-date-arrived').textContent = teArrivedView;
+                        document.getElementById('view-te-expiration').textContent = teExpView;
+                        document.getElementById('view-te-notes').textContent = teNotesView;
                         document.getElementById('view-te-updated').textContent = updatedText;
                         var teImg = document.getElementById('view-te-image');
                         var teWrap = document.getElementById('view-te-image-wrap');
@@ -2158,6 +2324,7 @@
                     // choose the modal that will open for this type so we can update its hidden fields
                     var targetModal = null;
                     if (type === 'mechanical') {
+                        var isOverview = paneId === 'inventory';
                         targetModal = document.getElementById('edit-mechanical-modal');
                     } else if (type === 'office-supplies') {
                         targetModal = document.getElementById('edit-office-supplies-modal');
@@ -2179,10 +2346,14 @@
                         document.getElementById('edit-mec-min-stock').value = editMinStock;
                         document.getElementById('edit-mec-max-stock').value = editMaxStock;
                         document.getElementById('edit-mec-brand').value = row.getAttribute('data-brand') || ''; // use data-attribute to avoid index shifting when responsive
-                        document.getElementById('edit-mec-location').value = cells[5].textContent.trim() || '';
-                        document.getElementById('edit-mec-date-arrived').value = toDateOnly(cells[6].textContent);
-                        document.getElementById('edit-mec-expiration').value = toDateOnly(cells[7].textContent);
-                        document.getElementById('edit-mec-notes').value = cells[8].textContent || '';
+                        var mecLocation = isOverview ? (row.getAttribute('data-location') || '') : (cells[4].textContent.trim() || '');
+                        var mecDateArrivedSrc = isOverview ? (row.getAttribute('data-date-arrived') || '') : cells[5].textContent;
+                        var mecExpirationSrc = isOverview ? (row.getAttribute('data-expiration') || '') : cells[6].textContent;
+                        var mecNotesSrc = isOverview ? (row.getAttribute('data-notes') || '') : (cells[7].textContent || '');
+                        document.getElementById('edit-mec-location').value = mecLocation;
+                        document.getElementById('edit-mec-date-arrived').value = toDateOnly(mecDateArrivedSrc);
+                        document.getElementById('edit-mec-expiration').value = toDateOnly(mecExpirationSrc);
+                        document.getElementById('edit-mec-notes').value = mecNotesSrc;
                         document.getElementById('edit-mec-updated').value = toDatetimeLocal(updatedRaw);
                         if (document.getElementById('edit-mec-department')) {
                             document.getElementById('edit-mec-department').value = '';
@@ -2190,6 +2361,7 @@
                         window._invEditRow = row;
                         openModal('edit-mechanical-modal');
                     } else if (type === 'office-supplies') {
+                        var isOverviewOs = paneId === 'inventory';
                         document.getElementById('edit-os-id').value = id;
                         document.getElementById('edit-os-name').value = cells[1].textContent;
                         document.getElementById('edit-os-current').value = currentQty;
@@ -2198,10 +2370,14 @@
                         document.getElementById('edit-os-min-stock').value = editMinStock;
                         document.getElementById('edit-os-max-stock').value = editMaxStock;
                         document.getElementById('edit-os-brand').value = row.getAttribute('data-brand') || ''; // use attribute instead of cell index
-                        document.getElementById('edit-os-location').value = cells[5].textContent.trim() || '';
-                        document.getElementById('edit-os-date-arrived').value = toDateOnly(cells[6].textContent);
-                        document.getElementById('edit-os-expiration').value = toDateOnly(cells[7].textContent);
-                        document.getElementById('edit-os-notes').value = cells[8].textContent || '';
+                        var osLocation = isOverviewOs ? (row.getAttribute('data-location') || '') : (cells[4].textContent.trim() || '');
+                        var osDateArrivedSrc = isOverviewOs ? (row.getAttribute('data-date-arrived') || '') : cells[5].textContent;
+                        var osExpirationSrc = isOverviewOs ? (row.getAttribute('data-expiration') || '') : cells[6].textContent;
+                        var osNotesSrc = isOverviewOs ? (row.getAttribute('data-notes') || '') : (cells[7].textContent || '');
+                        document.getElementById('edit-os-location').value = osLocation;
+                        document.getElementById('edit-os-date-arrived').value = toDateOnly(osDateArrivedSrc);
+                        document.getElementById('edit-os-expiration').value = toDateOnly(osExpirationSrc);
+                        document.getElementById('edit-os-notes').value = osNotesSrc;
                         document.getElementById('edit-os-updated').value = toDatetimeLocal(updatedRaw);
                         if (document.getElementById('edit-os-department')) {
                             document.getElementById('edit-os-department').value = '';
@@ -2209,6 +2385,7 @@
                         window._invEditRow = row;
                         openModal('edit-office-supplies-modal');
                     } else if (EQUIPMENT_ROUTES[type]) {
+                        var isOverviewTe = paneId === 'inventory';
                         if (editEquipmentForm) editEquipmentForm.action = EQUIPMENT_ROUTES[type].update;
                         if (editTeModalTitle) editTeModalTitle.textContent = 'Edit ' + (EQUIPMENT_LABELS[type] || type) + ' Item';
                         document.getElementById('edit-te-id').value = id;
@@ -2219,10 +2396,14 @@
                         document.getElementById('edit-te-min-stock').value = editMinStock;
                         document.getElementById('edit-te-max-stock').value = editMaxStock;
                         document.getElementById('edit-te-brand').value = row.getAttribute('data-brand') || ''; // avoid grabbing status text when columns shift
-                        document.getElementById('edit-te-location').value = cells[5].textContent.trim() || '';
-                        document.getElementById('edit-te-date-arrived').value = toDateOnly(cells[6].textContent);
-                        document.getElementById('edit-te-expiration').value = toDateOnly(cells[7].textContent);
-                        document.getElementById('edit-te-notes').value = cells[8].textContent || '';
+                        var teLocation = isOverviewTe ? (row.getAttribute('data-location') || '') : (cells[4].textContent.trim() || '');
+                        var teDateArrivedSrc = isOverviewTe ? (row.getAttribute('data-date-arrived') || '') : cells[5].textContent;
+                        var teExpirationSrc = isOverviewTe ? (row.getAttribute('data-expiration') || '') : cells[6].textContent;
+                        var teNotesSrc = isOverviewTe ? (row.getAttribute('data-notes') || '') : (cells[7].textContent || '');
+                        document.getElementById('edit-te-location').value = teLocation;
+                        document.getElementById('edit-te-date-arrived').value = toDateOnly(teDateArrivedSrc);
+                        document.getElementById('edit-te-expiration').value = toDateOnly(teExpirationSrc);
+                        document.getElementById('edit-te-notes').value = teNotesSrc;
                         document.getElementById('edit-te-updated').value = toDatetimeLocal(updatedRaw);
                         if (document.getElementById('edit-te-department')) {
                             document.getElementById('edit-te-department').value = '';
@@ -2284,15 +2465,21 @@
                 type = type || 'success';
                 var content = document.querySelector('.inv-content');
                 if (!content) return;
-                var existing = document.getElementById('inv-ajax-alert');
+                var existing = document.getElementById('inv-flash-alert');
                 if (existing) existing.remove();
                 var el = document.createElement('div');
-                el.id = 'inv-ajax-alert';
+                el.id = 'inv-flash-alert';
                 el.className = 'inv-alert ' + (type === 'danger' ? 'danger' : 'success');
                 el.setAttribute('role', 'alert');
-                el.innerHTML = '<i class="fas fa-info-circle"></i> ' + escapeHtml(message);
+                el.innerHTML = '<i class="fas fa-info-circle"></i>\n' + escapeHtml(message);
                 content.insertBefore(el, content.firstChild);
-                setTimeout(function() { if (el.parentNode) el.remove(); }, 4000);
+                setTimeout(function() {
+                    if (el.parentNode) {
+                        el.style.transition = 'opacity 0.4s';
+                        el.style.opacity = '0';
+                        setTimeout(function() { if (el.parentNode) el.remove(); }, 400);
+                    }
+                }, 5000);
             }
 
             // show low-stock modal dynamically (used by AJAX updates)
@@ -2356,8 +2543,10 @@
             }
             function updateRowFromItem(row, item) {
                 var cells = row.querySelectorAll('td');
-                var isUnified = cells.length >= 11;
+                var isUnified = !!row.closest('#inventory-table');
                 var dash = '—';
+                var table = row.closest('table');
+                var tableId = table ? table.id : '';
                 row.setAttribute('data-id', item.id);
                 row.setAttribute('data-type', item.category_type);
                 row.setAttribute('data-category', item.category_type);
@@ -2368,37 +2557,75 @@
                 row.setAttribute('data-out-of-stock', item.out_of_stock ? '1' : '0');
                 row.setAttribute('data-location', item.location || dash);
                 row.setAttribute('data-image', item.image_path || '');
+                row.setAttribute('data-date-arrived', item.date_arrived || '');
+                row.setAttribute('data-expiration', item.expiration_date || '');
+                row.setAttribute('data-notes', item.notes || '');
+                row.setAttribute('data-quantity', item.quantity != null ? String(item.quantity) : '0');
                 if (item.brand != null) row.setAttribute('data-brand', item.brand || '');
                 if (item.status != null) row.setAttribute('data-equipment-status', item.status || '');
-                var statusHtml = '<span class="inv-badge ' + (item.badge_class || 'in-stock') + '">' + escapeHtml(item.stock_status || 'In Stock') + '</span>';
                 var brandHtml = (item.brand && item.brand !== '') ? '<span class="inv-badge brand">' + escapeHtml(item.brand) + '</span>' : dash;
                 var expHtml = '<span class="inv-expiration-date">' + escapeHtml(item.expiration_date || dash) + '</span>';
                 var loc = item.location || dash;
                 var dateArr = item.date_arrived || dash;
                 var notes = item.notes || '';
+                var remarksHtml = dash;
+                var minStock = item.min_stock != null ? parseInt(item.min_stock, 10) : null;
+                var maxStock = item.max_stock != null ? parseInt(item.max_stock, 10) : null;
+                var qty = item.quantity != null ? parseInt(item.quantity, 10) : 0;
+                if (!isNaN(qty)) {
+                    if (qty === 0) {
+                        remarksHtml = '<span class="inv-badge" style="background:#991b1b;color:#fff;">OUT OF STOCK</span>';
+                    } else if (minStock !== null && qty < minStock) {
+                        remarksHtml = '<span class="inv-badge" style="background:#dc2626;color:#fff;">LOW STOCK</span>';
+                    } else if (maxStock !== null && qty > maxStock) {
+                        remarksHtml = '<span class="inv-badge" style="background:var(--inv-primary);color:#fff;">ABOVE MAX</span>';
+                    } else if (minStock !== null || maxStock !== null) {
+                        remarksHtml = '<span class="inv-badge" style="background:#16a34a;color:#fff;">IN STOCK</span>';
+                    }
+                }
+                if (!isNaN(qty) && qty === 0) {
+                    row.classList.add('inv-row-low-stock');
+                } else if (minStock !== null && !isNaN(qty) && qty < minStock) {
+                    row.classList.add('inv-row-low-stock');
+                } else {
+                    row.classList.remove('inv-row-low-stock');
+                }
+                row.setAttribute('data-above-max', (maxStock != null && !isNaN(qty) && qty > maxStock) ? '1' : '0');
+                // Ensure the location filter dropdown includes the updated location
+                if (tableId) {
+                    var locationSelect = document.getElementById('filter-location-' + tableId);
+                    if (locationSelect && loc && loc !== dash) {
+                        var hasOption = Array.prototype.some.call(locationSelect.options, function(opt) {
+                            return opt.value === loc;
+                        });
+                        if (!hasOption) {
+                            var opt = document.createElement('option');
+                            opt.value = loc;
+                            opt.textContent = loc;
+                            locationSelect.appendChild(opt);
+                        }
+                    }
+                }
                 if (isUnified) {
                     cells[0].textContent = item.id;
                     cells[1].textContent = item.item_name;
                     cells[2].textContent = item.category_label || '';
-                    var qtyCell = cells[3].querySelector('.qty-value');
-                    if (qtyCell) qtyCell.textContent = item.quantity; else cells[3].textContent = item.quantity;
-                    cells[4].innerHTML = statusHtml;
-                    cells[5].innerHTML = brandHtml;
-                    cells[6].textContent = loc;
-                    cells[7].textContent = dateArr;
-                    cells[8].innerHTML = expHtml;
-                    cells[9].textContent = notes;
+                    var qtyCellUnified = cells[3].querySelector('.qty-value');
+                    if (qtyCellUnified) qtyCellUnified.textContent = item.quantity; else cells[3].textContent = item.quantity;
+                    cells[4].innerHTML = brandHtml;
+                    cells[5].textContent = loc;
+                    cells[6].innerHTML = expHtml;
+                    cells[7].innerHTML = remarksHtml;
                 } else {
                     cells[0].textContent = item.id;
                     cells[1].textContent = item.item_name;
                     var qtyCell = cells[2].querySelector('.qty-value');
                     if (qtyCell) qtyCell.textContent = item.quantity; else cells[2].textContent = item.quantity;
-                    cells[3].innerHTML = statusHtml;
-                    cells[4].innerHTML = brandHtml;
-                    cells[5].textContent = loc;
-                    cells[6].textContent = dateArr;
-                    cells[7].innerHTML = expHtml;
-                    cells[8].textContent = notes;
+                    cells[3].innerHTML = brandHtml;
+                    cells[4].textContent = loc;
+                    cells[5].textContent = dateArr;
+                    cells[6].innerHTML = expHtml;
+                    cells[7].textContent = notes;
                 }
                 var table = row.closest('table');
                 if (table && typeof $ !== 'undefined' && $.fn.DataTable && $.fn.DataTable.isDataTable(table)) {
@@ -2459,27 +2686,37 @@
                 if (e.key === 'Escape') closeInvUserDropdown();
             });
 
-            var invUserTrigger = document.getElementById('inv-user-dropdown-trigger');
-            var invUserDropdown = document.getElementById('inv-user-dropdown');
-            function closeInvUserDropdown() {
-                if (invUserDropdown) invUserDropdown.classList.remove('open');
-                if (invUserTrigger) invUserTrigger.setAttribute('aria-expanded', 'false');
-            }
-            function toggleInvUserDropdown() {
-                if (!invUserDropdown) return;
-                var isOpen = invUserDropdown.classList.toggle('open');
-                if (invUserTrigger) invUserTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-            }
-            if (invUserTrigger && invUserDropdown) {
-                invUserTrigger.addEventListener('click', function(e) { e.stopPropagation(); toggleInvUserDropdown(); });
-                document.addEventListener('click', function() { closeInvUserDropdown(); });
-                invUserDropdown.addEventListener('click', function(e) { e.stopPropagation(); });
-            }
+            // Navbar dropdown removed.
 
             // Store Room: update pending request badge without refresh
             if (@json($isStoreRoom ?? false)) {
+            if (window.__invPendingRequestNotifierInstalled) {
+                return;
+            }
+
                 var pollUrl = '{{ route('requests.pending-data') }}';
                 var requestsUrl = '{{ route('requests.index') }}';
+                var lastPendingCount = 0;
+
+                function showNewRequestToast() {
+                    var toast = document.getElementById('inv-new-request-toast');
+                    if (!toast) {
+                        toast = document.createElement('div');
+                        toast.id = 'inv-new-request-toast';
+                        toast.className = 'inv-alert success';
+                        toast.style.cssText = 'position:fixed;top:90px;left:50%;transform:translateX(-50%);z-index:1100;min-width:280px;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
+                        toast.innerHTML = '<i class="fas fa-info-circle"></i> New item request received!';
+                        document.body.appendChild(toast);
+                    }
+                    toast.style.display = 'block';
+                    toast.style.opacity = '1';
+                    clearTimeout(window._invToastTimeout);
+                    window._invToastTimeout = setTimeout(function() {
+                        toast.style.transition = 'opacity 0.3s';
+                        toast.style.opacity = '0';
+                        setTimeout(function() { toast.style.display = 'none'; }, 300);
+                    }, 4000);
+                }
 
                 function ensureTriggerBadgesWrap() {
                     var wrap = document.querySelector('.inv-user-dropdown-wrap');
@@ -2535,7 +2772,14 @@
                 function poll() {
                     fetch(pollUrl, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
                         .then(function (res) { return res.json(); })
-                        .then(function (data) { setPendingBadgeCount(parseInt(data.count || 0, 10) || 0); })
+                        .then(function (data) { 
+                            var count = parseInt(data.count || 0, 10) || 0;
+                            if (count > lastPendingCount) {
+                                showNewRequestToast();
+                            }
+                            lastPendingCount = count;
+                            setPendingBadgeCount(count);
+                        })
                         .catch(function () {});
                 }
 

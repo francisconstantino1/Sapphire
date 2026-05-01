@@ -21,7 +21,16 @@ class ItemRequest extends Model
         'approved_by_user_id',
         'decision_notes',
         'decision_at',
+        'decision_seen_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'decision_at' => 'datetime',
+            'decision_seen_at' => 'datetime',
+        ];
+    }
 
     public function requestedBy(): BelongsTo
     {
